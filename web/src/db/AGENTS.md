@@ -13,6 +13,7 @@ Drizzle ORM schema, DB client and Zod input validation for Cloudflare D1 (`diemt
 
 ## Local Contracts
 
+- **Never delete or overwrite data without the user's explicit request.** No `DROP`, `DELETE`, `TRUNCATE`, bulk `UPDATE`, `drizzle-kit drop`, or schema edit that removes a table/column without confirming with the user first. `db:query` is read-only (`SELECT`/`PRAGMA`) unless the user explicitly asks for a write. After `db:generate`, read the SQL and refuse to apply any migration containing `DROP` unless the user approved that loss. `db:reset:local` only wipes local `.cloudflare/state`; never reset, delete or recreate remote D1 `diemtua-db` (`1e44889c-1b6f-4acb-b6ec-a533e74fbaca`).
 - Change schema at `schema/*.ts` only; never hand-edit `web/migrations/` or applied SQL. Run `cd web && pnpm db:generate`, review SQL, then `pnpm db:migrate:local` (and `pnpm db:migrate:remote` after review).
 - Never use `drizzle-kit push` against D1. Do not use `cf d1 migrations create` for these migrations.
 - Auth schema keys stay `user`, `session`, `account`, `verification` (Better Auth adapter `usePlural: false`). Keep Better Auth timestamps as `integer(..., { mode: "timestamp_ms" })`; app code passes `Date` objects.

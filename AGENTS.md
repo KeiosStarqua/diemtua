@@ -128,6 +128,8 @@ Note: the Cloudflare MCP `accounts_list` tool may only show `Tôi Khôi`; `user_
 
 ### Deploy (Cloudflare Workers)
 
+- **Auto-deploy (user preference):** after any verified change under `web/` (or `packages/`/`hosting/` that affects the deployed app), run `just deploy` automatically without asking, then verify the live Worker (`https://diemtua-web.diemtua.workers.dev`) and report the deploy result. Skip auto-deploy only when verification fails or the user explicitly says not to deploy.
+
 The `web/` TanStack Start app deploys with `cf` (Cloudflare CLI 1.0) + `@cloudflare/vite-plugin` v2:
 
 - Config: `web/cloudflare.config.ts` (Worker `diemtua-web`, `accountId` pinned to DiemTua, entrypoint `@tanstack/react-start/server-entry`, compatibility date `2026-12-24`).
@@ -163,6 +165,7 @@ All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a5
   - `POST /api/app/{saved,reviews,contributions,contributions/moderate,reports,verifications}`. Session via `auth.api.getSession({ headers: request.headers })`; mutations require login; `contributions/moderate` and `verifications` require `role === "admin"` server-side; reports are public. `reports` and contributions are only returned to admins (contributions: own for parents).
   - Client store: `web/src/lib/store.tsx` loads state on mount and calls the API for every mutation; nothing is persisted in `localStorage` anymore. Types live in `web/src/lib/app-types.ts`. `account.tsx` uses `authClient` (`signUp.email`, `signIn.email`, `signOut`) and refreshes state after auth actions.
   - Static directory/knowledge content remains in `web/src/data/locations.ts` and `knowledge.ts`; it is not in D1. Location IDs in DB rows refer to those static IDs and are validated against `LOCATIONS` server-side.
+- **Never destroy DB data without explicit user approval:** no `DELETE`/`DROP`/`TRUNCATE`/bulk `UPDATE`, no `drizzle-kit drop|push|migrate`, and no destructive generated migration (review SQL first) unless the user asked for it. `just db-query` is read-only unless the user explicitly requests a write; `db:reset:local` is local-only. Never reset or recreate remote D1 `diemtua-db`. Project `opencode.json` hard-denies destructive drizzle and reset/query shell commands for agents; do not loosen those rules.
 - Migrations (safe workflow — do not bypass):
   - History is a single clean Drizzle baseline `web/migrations/0000_init.sql` + `web/migrations/meta/` (generated 2026-12-24 from `web/src/db/schema`). The older `0001_better_auth.sql` was replaced after resetting local + remote schemas while auth tables were empty; remote `d1_migrations` records `0000_init.sql`. Never edit an applied migration; change schema files and generate a new one.
   - Scripts (`cd web`): `pnpm db:generate` (drizzle-kit generate; review SQL before applying), `pnpm db:migrate:local`, `pnpm db:migrate:remote`, `pnpm db:reset:local` (wipes `web/.cloudflare/state` then reapplies all local migrations), `pnpm db:query` (`cf d1 query <db-id>`; remote only).

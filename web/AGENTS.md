@@ -120,6 +120,7 @@ Before editing files for a substantial task:
 
 ## Work Guidance
 
+- Auto-deploy after verified web changes per root `AGENTS.md` Deploy rule (`just deploy`).
 - Follow root `AGENTS.md` architecture principles and UI icon rule (Phosphor); note `lucide-react` is currently imported in existing components — do not add new icon families, migrate to Phosphor when touching components.
 - App uses `#/*` import alias to `src/*` (see `package.json` `imports`).
 

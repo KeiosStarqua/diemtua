@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "permissions": [
+    { "action": "shell", "resource": "*drizzle-kit drop*", "effect": "deny" },
+    { "action": "shell", "resource": "*drizzle-kit push*", "effect": "deny" },
+    { "action": "shell", "resource": "*drizzle-kit migrate*", "effect": "deny" },
+    { "action": "shell", "resource": "*db:reset:local*", "effect": "deny" },
+    { "action": "shell", "resource": "*db-reset-local*", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*DROP *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*DELETE *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*TRUNCATE *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*ALTER *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*drop *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*delete *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*truncate *", "effect": "deny" },
+    { "action": "shell", "resource": "*d1 query*alter *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*DROP *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*DELETE *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*TRUNCATE *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*ALTER *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*drop *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*delete *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*truncate *", "effect": "deny" },
+    { "action": "shell", "resource": "*db:query*alter *", "effect": "deny" }
+  ]
+}
