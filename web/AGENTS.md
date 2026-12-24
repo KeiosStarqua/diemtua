@@ -88,7 +88,7 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 - Auth & data: Better Auth + Cloudflare D1 (`diemtua-db`) wired server/client/schema; see root `AGENTS.md`. Account UI still uses the demo localStorage store.
 - Recommended future stack (not yet installed): Storybook, next-intl.
 - Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
-- 2026-12-24: Kiến thức section renamed to **Kiến thức về đa dạng thần kinh** and its headline to **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx` desktop nav, mobile nav keeps short "Kiến thức", `Footer.tsx`, `routes/knowledge/index.tsx`, `routes/knowledge/$slug.tsx` back link).
+- 2026-12-24: Kiến thức section renamed to **Kiến thức về đa dạng thần kinh**, headline to **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx`: full label at lg+, short "Kiến thức" at md/mobile; `Footer.tsx`; `routes/knowledge/index.tsx`; `routes/knowledge/$slug.tsx` back link). `/knowledge` was redesigned per the Taste skills: `Cách đọc thư viện` legend beside the hero, category counts + result count, mobile horizontal filter strip, newest article featured, whole-card links, sorted by update date, duplicate kind/category labels hidden, `Tác giả:` prefix. Verified via `tsc --noEmit`, `pnpm build`, headless Chromium at 390/768/1024/1440px.
 
 <!-- intent-skills:start -->
 ## Skill Loading

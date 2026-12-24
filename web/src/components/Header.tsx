@@ -72,7 +72,14 @@ export default function Header() {
                     className="no-underline"
                   >
                     <Icon size={18} aria-hidden />
-                    {item.label}
+                    {'shortLabel' in item ? (
+                      <>
+                        <span className="lg:hidden">{item.shortLabel}</span>
+                        <span className="hidden lg:inline">{item.label}</span>
+                      </>
+                    ) : (
+                      item.label
+                    )}
                   </Link>
                 </Button>
               )
