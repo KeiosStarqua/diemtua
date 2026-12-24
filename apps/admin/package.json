@@ -1,0 +1,38 @@
+{
+  "name": "admin",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "dev": "vite dev --port 3001",
+    "generate-routes": "vite build",
+    "build": "vite build",
+    "preview": "vite preview",
+    "deploy": "cf deploy",
+    "db:migrate:local": "cf d1 migrations apply 1e44889c-1b6f-4acb-b6ec-a533e74fbaca --local --dir ../web/migrations",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@diemtua/core": "workspace:*",
+    "@diemtua/design-tokens": "workspace:*",
+    "@phosphor-icons/react": "^2.1.10",
+    "@tailwindcss/vite": "^4.1.18",
+    "@tanstack/react-router": "1.172.1",
+    "@tanstack/react-start": "1.170.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^2.2.3",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.0.1",
+    "cf": "1.4.0",
+    "typescript": "^6.0.2",
+    "vite": "^8.0.0"
+  }
+}

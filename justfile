@@ -2,7 +2,9 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 set positional-arguments
 
-web := "web"
+web := "apps/web"
+admin := "apps/admin"
+core := "packages/core"
 
 # List available recipes
 default:
@@ -16,25 +18,33 @@ install:
 dev:
     cd {{web}} && pnpm dev
 
-# Build the web app
+# Run the admin app dev server (localhost:3001)
+dev-admin:
+    cd {{admin}} && pnpm dev
+
+# Build the web and admin apps
 build:
     cd {{web}} && pnpm build
+    cd {{admin}} && pnpm build
 
-# Preview a production build
+# Preview the web app production build
 preview:
     cd {{web}} && pnpm preview
 
-# Type-check the web app
+# Type-check shared core, web and admin apps
 typecheck:
+    cd {{core}} && pnpm typecheck
     cd {{web}} && pnpm typecheck
+    cd {{admin}} && pnpm typecheck
 
-# Run unit tests
+# Run shared core unit tests
 test:
-    cd {{web}} && pnpm test
+    cd {{core}} && pnpm test
 
-# Regenerate TanStack Router route tree (also runs on build)
+# Regenerate TanStack Router route trees (also runs on build)
 routes:
     cd {{web}} && pnpm generate-routes
+    cd {{admin}} && pnpm generate-routes
 
 # Type-check, test, and build
 check: typecheck test build
@@ -42,6 +52,10 @@ check: typecheck test build
 # Deploy the web Worker to Cloudflare
 deploy:
     cd {{web}} && pnpm deploy
+
+# Deploy the admin Worker to Cloudflare
+deploy-admin:
+    cd {{admin}} && pnpm deploy
 
 # Generate a Drizzle migration from schema changes (review SQL before applying)
 db-generate:

@@ -1,0 +1,35 @@
+import { bindings, defineConfig } from "cf/config";
+
+const PRODUCTION_URL = "https://diemtua-admin.diemtua.workers.dev";
+
+export default defineConfig(({ mode }) => ({
+  accountId: "9b8a920ea27540caef2d39378aefd1fb",
+  worker: {
+    name: "diemtua-admin",
+    compatibilityDate: "2026-12-24",
+    entrypoint: "@tanstack/react-start/server-entry",
+    env: {
+      DB: bindings.d1({
+        id: "1e44889c-1b6f-4acb-b6ec-a533e74fbaca",
+        name: "diemtua-db",
+      }),
+      BETTER_AUTH_SECRET: bindings.secret(),
+      BETTER_AUTH_URL: bindings.text(
+        mode === "development" ? "http://localhost:3001" : PRODUCTION_URL,
+      ),
+    },
+    observability: {
+      enabled: true,
+      logs: {
+        enabled: true,
+      },
+      traces: {
+        enabled: true,
+        headSamplingRate: 0.05,
+      },
+      issues: {
+        enabled: true,
+      },
+    },
+  },
+}));

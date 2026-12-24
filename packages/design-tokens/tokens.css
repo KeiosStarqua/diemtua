@@ -1,4 +1,4 @@
-/* DiemTua design tokens — source of truth: web/AGENTS.md */
+/* DiemTua design tokens — source of truth: apps/web/AGENTS.md */
 :root {
   /* Brand & neutrals */
   --color-primary: #176b60;
@@ -7,8 +7,14 @@
   --color-background: #f7f8f5;
   --color-surface: #ffffff;
   --color-border: #d4ddd7;
+  --color-border-subtle: #e4eae6;
+  --color-border-strong: #b9c8c1;
+  --color-surface-muted: #eef2ee;
   --color-text: #20312e;
   --color-text-secondary: #60736c;
+  --color-text-muted: #52655f;
+  --color-focus: #176b60;
+  --color-overlay: rgb(18 30 28 / 0.44);
 
   /* Provider categories */
   --color-medical: #356da6;
@@ -35,6 +41,34 @@
   --color-warning: #a36a17;
   --color-error: #b84646;
   --color-info: #285d91;
+
+  /* AA text on tinted surfaces (>= 6:1 on --color-surface) */
+  --color-success-strong: #1c5d3a;
+  --color-warning-strong: #7c4f0e;
+  --color-error-strong: #963838;
+  --color-info-strong: #1f4f7a;
+  --color-medical-strong: #306295;
+  --color-assessment-strong: #6d4e97;
+  --color-special-strong: #246c53;
+
+  /* Elevation — soft warm-green tinted neutral, never pure black */
+  --elevation-resting: 0 1px 2px rgb(32 49 46 / 0.06);
+  --elevation-raised: 0 8px 24px -10px rgb(32 49 46 / 0.18), 0 1px 3px rgb(32 49 46 / 0.06);
+  --elevation-floating: 0 18px 40px -12px rgb(32 49 46 / 0.24), 0 2px 8px rgb(32 49 46 / 0.08);
+
+  /* Focus */
+  --focus-width: 3px;
+  --focus-offset: 2px;
+
+  /* Motion — interface transitions stay under 300ms; exits are quicker than entries */
+  --motion-duration-instant: 80ms;
+  --motion-duration-fast: 140ms;
+  --motion-duration-standard: 180ms;
+  --motion-duration-considered: 280ms;
+  --motion-ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-exit: cubic-bezier(0.7, 0, 0.84, 0);
+  --motion-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 
   /* Typography */
   --font-sans: "Be Vietnam Pro", Inter, sans-serif;
@@ -68,6 +102,15 @@
   --radius-md: 8px;
   --radius-lg: 12px;
   --radius-xl: 16px;
+  --radius-btn: 8px;
+  --radius-card: 12px;
+  --radius-modal: 16px;
+  --radius-pill: 9999px;
+
+  /* Controls — touch targets match the 44–48px button contract */
+  --control-size-sm: 36px;
+  --control-size-md: 44px;
+  --control-size-lg: 48px;
 
   /* Spacing */
   --space-1: 4px;

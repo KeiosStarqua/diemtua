@@ -1,8 +1,8 @@
 # @diemtua/design-tokens
 
-Shared design tokens (CSS custom properties) for all DiemTua frontends — colors, typography, radii, spacing, map-first layout (`--layout-*`) and desaturated light basemap (`--color-map-*`).
+Shared design tokens (CSS custom properties) for all DiemTua frontends — colors (brand, semantic, AA strong text, surfaces/borders, focus, overlay), typography, radii, control sizes, spacing, elevation, motion, map-first layout (`--layout-*`) and desaturated light basemap (`--color-map-*`).
 
-Values come from the design system in [`web/AGENTS.md`](../../web/AGENTS.md).
+Values come from the design system in [`apps/web/AGENTS.md`](../../apps/web/AGENTS.md). The web app maps uiarc.dev (Arc v2) semantic tokens onto these values in `apps/web/src/arc-theme.css`, so Arc components inherit brand, semantic, radius, elevation and focus tokens instead of their defaults. The admin app maps the subset it uses into `apps/admin/src/styles.css`.
 
 ## Usage
 

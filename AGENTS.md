@@ -93,7 +93,7 @@ Code follows **Clean Architecture**: dependencies point inward (entities → use
 #### Frontend: feature layer
 
 Organize by feature under `features/<name>/` (components, hooks, api, types). Features may import `shared/`; `shared/` never imports features. Export only the public surface via `index.ts`.
-Note: `web/` currently uses `src/routes`, `src/components`, `src/lib`, `src/data`, `src/db`; move toward feature folders when restructuring, without churning stable code for its own sake.
+Note: `apps/web/` currently uses `src/routes`, `src/components`, `src/lib`, `src/data`; `apps/admin/` uses `src/routes`, `src/lib`; move toward feature folders when restructuring, without churning stable code for its own sake.
 
 #### Deep modules
 
@@ -128,57 +128,60 @@ Note: the Cloudflare MCP `accounts_list` tool may only show `Tôi Khôi`; `user_
 
 ### Deploy (Cloudflare Workers)
 
-- **Auto-deploy (user preference):** after any verified change under `web/` (or `packages/`/`hosting/` that affects the deployed app), run `just deploy` automatically without asking, then verify the live Worker (`https://diemtua-web.diemtua.workers.dev`) and report the deploy result. Skip auto-deploy only when verification fails or the user explicitly says not to deploy.
+- **Auto-deploy (user preference):** after any verified change under `apps/web/`, `apps/admin/`, or shared `packages/`/`hosting/` that affects the deployed apps, run the relevant deploy automatically without asking (`just deploy` for web, `just deploy-admin` for admin), then verify the live Workers (`https://diemtua-web.diemtua.workers.dev`, `https://diemtua-admin.diemtua.workers.dev`) and report the deploy result. Skip auto-deploy only when verification fails or the user explicitly says not to deploy.
 
-The `web/` TanStack Start app deploys with `cf` (Cloudflare CLI 1.0) + `@cloudflare/vite-plugin` v2:
+The `apps/web/` and `apps/admin/` TanStack Start apps deploy with `cf` (Cloudflare CLI 1.0) + `@cloudflare/vite-plugin` v2:
 
-- Config: `web/cloudflare.config.ts` (Worker `diemtua-web`, `accountId` pinned to DiemTua, entrypoint `@tanstack/react-start/server-entry`, compatibility date `2026-12-24`).
-- Deploy: `cd web && pnpm deploy` (runs `cf deploy`, which builds with Vite and uploads to Cloudflare). Local preview: `pnpm build && pnpm exec vite preview`.
-- Account `workers.dev` subdomain: `diemtua` (registered 2026-12-24). Live URL: https://diemtua-web.diemtua.workers.dev
-- Build output: `web/.cloudflare/output/` (gitignored); generated types: `web/.cloudflare/types/` (gitignored).
+- Configs: `apps/web/cloudflare.config.ts` (Worker `diemtua-web`) and `apps/admin/cloudflare.config.ts` (Worker `diemtua-admin`); both pin `accountId` to DiemTua, share entrypoint `@tanstack/react-start/server-entry`, compatibility date `2026-12-24`, and bind the same D1 `diemtua-db` as `env.DB`.
+- Deploy: `cd apps/web && pnpm deploy` / `cd apps/admin && pnpm deploy` (runs `cf deploy`, which builds with Vite and uploads to Cloudflare); or root `just deploy` / `just deploy-admin`. Local preview: `pnpm build && pnpm exec vite preview`.
+- Account `workers.dev` subdomain: `diemtua` (registered 2026-12-24). Live URLs: https://diemtua-web.diemtua.workers.dev and https://diemtua-admin.diemtua.workers.dev
+- Build output: `<app>/.cloudflare/output/` (gitignored); generated types: `<app>/.cloudflare/types/` (gitignored).
 - `workerd` is approved in root `pnpm-workspace.yaml` `allowBuilds` so installs don't fail on ignored build scripts.
-- Note: an existing Worker named `web` already exists in the DiemTua account (custom domain `hackrack.taquangkhoi.com`), so this app uses `diemtua-web` instead to avoid overwriting it.
+- Note: an existing Worker named `web` already exists in the DiemTua account (custom domain `hackrack.taquangkhoi.com`), so the web app uses `diemtua-web` instead to avoid overwriting it.
 - `vite preview` takes a lock per project; another preview may already be running on port 3200, so use `--bypass-lock --port <port>` when needed.
 - Domain proxy: `hosting/diemtua-domain-proxy` (see its AGENTS.md/README) serves `https://diemtua.taquangkhoi.com` by forwarding to `diemtua-web`.
+- Dev servers: web on `localhost:3000` (`just dev`), admin on `localhost:3001` (`just dev-admin`).
 
 ### Task runner (`justfile`)
 
-Root `justfile` wraps the web workspace commands. Run `just` / `just --list`; key recipes: `just dev`, `just build`, `just preview`, `just deploy`, `just typecheck`, `just test`, `just check` (typecheck + test + build), `just routes`, `just install`, and DB recipes `just db-generate`, `just db-migrate-local`, `just db-migrate-remote`, `just db-reset-local`, `just db-query "<sql>"` (remote). Recipes delegate to the same `web/` pnpm scripts documented below; do not duplicate migration logic in the justfile.
+Root `justfile` wraps the app/package workspace commands. Run `just` / `just --list`; key recipes: `just dev` (web :3000), `just dev-admin` (admin :3001), `just build` (web + admin), `just preview`, `just deploy` (web), `just deploy-admin` (admin), `just typecheck` (core + web + admin), `just test` (core), `just check` (typecheck + test + build), `just routes`, `just install`, and DB recipes `just db-generate`, `just db-migrate-local`, `just db-migrate-remote`, `just db-reset-local`, `just db-query "<sql>"` (remote; wrappers run from `apps/web`). Recipes delegate to workspace scripts; do not duplicate migration logic in the justfile.
 
 ### Auth & data (Better Auth + Drizzle ORM + Cloudflare D1)
 
-All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in `web/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs.
+All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in both `apps/web/cloudflare.config.ts` and `apps/admin/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs. Shared server/auth/data code lives in workspace package `@diemtua/core` (`packages/core`).
 
 - Versions: `drizzle-orm` 0.45.x, `drizzle-kit` 0.31.x, `zod` 4.x, `vitest` 5.x. Do not swap the driver or add a second ORM.
-- DB client: `web/src/db/index.ts` — `drizzle(env.DB, { schema })`, importing `env` from `cloudflare:workers`. Server-only; never import it from client code.
-- Schema (source of truth): `web/src/db/schema/`
+- DB client: `packages/core/src/db/index.ts` — `drizzle(env.DB, { schema })`, importing `env` from `cloudflare:workers`. Server-only; never import it from client code.
+- Schema (source of truth): `packages/core/src/db/schema/`
   - `auth.ts` — Better Auth tables `user`, `session`, `account`, `verification`; keys must stay singular (`user`, not `users`) because the adapter is configured with `usePlural` off. `user.role` is `"parent" | "admin"` (default `"parent"`). Date columns use `integer(..., { mode: "timestamp_ms" })`.
   - `locations.ts` — `savedLocation` (composite PK `userId + locationId`) and `locationVerification` (admin-set status override per location).
   - `reviews.ts` — `review` (pending by default; metrics + computed `overall`; anonymous author label).
   - `submissions.ts` — `contribution` (categories JSON, pending/approved/rejected) and `report` (anonymous allowed, `userId` nullable).
   - `index.ts` re-exports all schema modules for Drizzle relational/config use.
-- Validation: `web/src/db/validation.ts` (Zod schemas for every mutation). Keep validation here, not in React components.
-- Better Auth server: `web/src/lib/auth.ts` — `database: drizzleAdapter(db, { provider: "sqlite", schema })`; `emailAndPassword` enabled; `user.additionalFields.role` is `input: false` so signups always create `"parent"` (passing `role: "admin"` in signup is ignored — verified). `tanstackStartCookies()` must remain the last plugin. Client: `web/src/lib/auth-client.ts`. Auth route: `web/src/routes/api/auth/$.ts`.
-- Admin role: promote an existing user explicitly with SQL, e.g. `cd web && pnpm exec cf d1 query 1e44889c-1b6f-4acb-b6ec-a533e74fbaca --sql "UPDATE user SET role='admin' WHERE email='you@example.com'"` (local: sqlite3 against the miniflare D1 SQLite file, or use `pnpm db:reset:local` then promote). Never let clients set `role`.
-- App API: `web/src/routes/api/app/$.ts` → `web/src/server/app.ts`.
+- Validation: `packages/core/src/db/validation.ts` (Zod schemas for every mutation). Keep validation here, not in React components.
+- Better Auth server: `packages/core/src/lib/auth.ts` — `database: drizzleAdapter(db, { provider: "sqlite", schema })`; `emailAndPassword` enabled; `user.additionalFields.role` is `input: false` so signups always create `"parent"` (passing `role: "admin"` in signup is ignored — verified). `tanstackStartCookies()` must remain the last plugin. Client: `packages/core/src/lib/auth-client.ts`. Auth routes: `apps/web/src/routes/api/auth/$.ts` and `apps/admin/src/routes/api/auth/$.ts`.
+- Admin role: promote an existing user explicitly with SQL, e.g. `cd apps/web && pnpm exec cf d1 query 1e44889c-1b6f-4acb-b6ec-a533e74fbaca --sql "UPDATE user SET role='admin' WHERE email='you@example.com'"` (local: sqlite3 against the miniflare D1 SQLite file, or use `pnpm db:reset:local` then promote). Never let clients set `role`.
+- App API: `packages/core/src/server/app.ts`, mounted at `/api/app/$` in both `apps/web/src/routes/api/app/$.ts` and `apps/admin/src/routes/api/app/$.ts`.
   - `GET /api/app/state` returns the signed-in user's visible state (`user`, `savedIds`, `reviews` = published + own, `myReviews`, `contributions`, `reports`, `verificationOverrides`). Guests get published reviews + overrides only.
   - `POST /api/app/{saved,reviews,contributions,contributions/moderate,reports,verifications}`. Session via `auth.api.getSession({ headers: request.headers })`; mutations require login; `contributions/moderate` and `verifications` require `role === "admin"` server-side; reports are public. `reports` and contributions are only returned to admins (contributions: own for parents).
-  - Client store: `web/src/lib/store.tsx` loads state on mount and calls the API for every mutation; nothing is persisted in `localStorage` anymore. Types live in `web/src/lib/app-types.ts`. `account.tsx` uses `authClient` (`signUp.email`, `signIn.email`, `signOut`) and refreshes state after auth actions.
-  - Static directory/knowledge content remains in `web/src/data/locations.ts` and `knowledge.ts`; it is not in D1. Location IDs in DB rows refer to those static IDs and are validated against `LOCATIONS` server-side.
+  - Web client store: `apps/web/src/lib/store.tsx` loads state on mount and calls the API for every mutation; nothing is persisted in `localStorage` anymore. Types live in `packages/core/src/lib/app-types.ts`. `apps/web/src/routes/account.tsx` uses `authClient` (`signUp.email`, `signIn.email`, `signOut`) and refreshes state after auth actions; admin tools were moved out of web account into `apps/admin`.
+  - Admin app: `apps/admin/src/lib/api.ts` calls the same `/api/app/*` API; `apps/admin/src/routes/index.tsx` provides admin sign-in, moderation, verification and reports UI. Only `user.role === "admin"` can use admin actions (server-enforced); parent sign-in shows a forbidden screen.
+  - Static content: shared locations in `packages/core/src/data/locations.ts`; web knowledge stays in `apps/web/src/data/knowledge.ts`; it is not in D1. Location IDs in DB rows refer to those static IDs and are validated against `LOCATIONS` server-side.
 - **Never destroy DB data without explicit user approval:** no `DELETE`/`DROP`/`TRUNCATE`/bulk `UPDATE`, no `drizzle-kit drop|push|migrate`, and no destructive generated migration (review SQL first) unless the user asked for it. `just db-query` is read-only unless the user explicitly requests a write; `db:reset:local` is local-only. Never reset or recreate remote D1 `diemtua-db`. Project `opencode.json` hard-denies destructive drizzle and reset/query shell commands for agents; do not loosen those rules.
 - Migrations (safe workflow — do not bypass):
-  - History is a single clean Drizzle baseline `web/migrations/0000_init.sql` + `web/migrations/meta/` (generated 2026-12-24 from `web/src/db/schema`). The older `0001_better_auth.sql` was replaced after resetting local + remote schemas while auth tables were empty; remote `d1_migrations` records `0000_init.sql`. Never edit an applied migration; change schema files and generate a new one.
-  - Scripts (`cd web`): `pnpm db:generate` (drizzle-kit generate; review SQL before applying), `pnpm db:migrate:local`, `pnpm db:migrate:remote`, `pnpm db:reset:local` (wipes `web/.cloudflare/state` then reapplies all local migrations), `pnpm db:query` (`cf d1 query <db-id>`; remote only).
+  - History is a single clean Drizzle baseline `apps/web/migrations/0000_init.sql` + `apps/web/migrations/meta/` (generated 2026-12-24 from `packages/core/src/db/schema`). The older `0001_better_auth.sql` was replaced after resetting local + remote schemas while auth tables were empty; remote `d1_migrations` records `0000_init.sql`. Never edit an applied migration; change schema files and generate a new one.
+  - Scripts (`cd apps/web`): `pnpm db:generate` (drizzle-kit generate; review SQL before applying), `pnpm db:migrate:local`, `pnpm db:migrate:remote`, `pnpm db:reset:local` (wipes `apps/web/.cloudflare/state` then reapplies all local migrations), `pnpm db:query` (`cf d1 query <db-id>`; remote only).
   - **Never run `drizzle-kit push`** (especially against D1/production) and never use `cf d1 migrations create` for Drizzle-managed migrations.
-  - `cf d1 query --local` is **not implemented** by the local explorer (returns 404); to inspect local D1 use the SQLite file under `web/.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` (e.g. `sqlite3 <file> ".tables"`), or the dev server local explorer. `pnpm db:query --sql ...` is for remote read queries.
-  - D1 applier records filenames relative to `web/migrations`; new flat SQL files from `drizzle-kit generate` apply in order. If applying to production, review generated SQL and confirm pending list first.
-- Local dev / secrets: `web/.dev.vars` (gitignored) holds local `BETTER_AUTH_SECRET`; production secret is set on Worker `diemtua-web` (`cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-web --type secret_text --text <secret>`). `BETTER_AUTH_URL` is `http://localhost:3000` in dev and `https://diemtua-web.diemtua.workers.dev` otherwise.
-- Verification (run before finishing DB work):
-  - `cd web && pnpm generate-routes` after adding/renaming a route file (otherwise `tsc` fails on `createFileRoute` path typing), then `pnpm typecheck`, `pnpm test`, `pnpm build`.
-  - `pnpm test` uses `web/vitest.config.ts` (plain Node env, no Vite/Cloudflare plugins). Do not remove it: loading `vite.config.ts`'s Cloudflare plugin in Vitest crashes with `ReferenceError: module is not defined` (`vite-plugin-cloudflare:dev`).
-  - Local smoke (dev server on :3000): `GET /api/app/state`; `POST /api/auth/sign-up/email` then state with cookie; POST saved/review/contribution/report; promote user to admin via local SQLite and verify moderation/verification; unauthenticated mutations return 401 and parent admin actions 403.
-  - Live smoke after deploy: `GET https://diemtua-web.diemtua.workers.dev/api/app/state`; production sign-up sets `__Secure-better-auth.session_token`; delete smoke-test users afterwards.
-- No login required to view map, read knowledge, read reviews, or report incorrect info (see `web/AGENTS.md`).
+  - `cf d1 query --local` is **not implemented** by the local explorer (returns 404); to inspect local D1 use the SQLite file under `apps/web/.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` (e.g. `sqlite3 <file> ".tables"`), or the dev server local explorer. `pnpm db:query --sql ...` is for remote read queries.
+  - D1 applier records filenames relative to `apps/web/migrations`; new flat SQL files from `drizzle-kit generate` apply in order. If applying to production, review generated SQL and confirm pending list first.
+- Local dev / secrets: `apps/web/.dev.vars` and `apps/admin/.dev.vars` (gitignored) hold local `BETTER_AUTH_SECRET`; production secrets are set on Workers `diemtua-web` and `diemtua-admin` (`cf workers secrets update BETTER_AUTH_SECRET --worker <worker> --type secret_text --text <secret>`). `BETTER_AUTH_URL` is `http://localhost:3000` / `http://localhost:3001` in dev and the respective `workers.dev` URL otherwise. Session cookies are host-scoped, so admins sign in separately on the admin app. Local D1 state is per-app: apply migrations once for admin local dev with `cd apps/admin && pnpm db:migrate:local` (uses `apps/web/migrations`).
+- Verification:
+  - `cd packages/core && pnpm typecheck && pnpm test`; after adding/renaming a route file run `pnpm generate-routes` in the affected app (otherwise `tsc` fails on `createFileRoute` path typing), then `pnpm typecheck` and `pnpm build` (or root `just check`).
+  - `pnpm test` uses `packages/core/vitest.config.ts` (plain Node env, no Vite/Cloudflare plugins). Do not remove it: loading `vite.config.ts`'s Cloudflare plugin in Vitest crashes with `ReferenceError: module is not defined` (`vite-plugin-cloudflare:dev`).
+  - Local web smoke (dev server on :3000): `GET /api/app/state`; `POST /api/auth/sign-up/email` then state with cookie; POST saved/review/contribution/report; promote user to admin via local SQLite and verify admin actions; unauthenticated mutations return 401 and parent admin actions 403.
+  - Local admin smoke (dev server on :3001): admin sign-in returns admin state; moderate contribution and set verification; anonymous GET state works without secrets, admin mutations return 401; parent account signs in but sees forbidden screen and gets 403 on admin actions.
+  - Live smoke after deploy: `GET https://diemtua-web.diemtua.workers.dev/api/app/state` and `GET https://diemtua-admin.diemtua.workers.dev/api/app/state`; production sign-up on web sets `__Secure-better-auth.session_token`; admin sign-in on admin Worker sets its own session cookie; delete smoke-test users afterwards.
+- No login required to view map, read knowledge, read reviews, or report incorrect info (see `apps/web/AGENTS.md`).
 - Known remaining work: no UI/endpoint yet to moderate pending reviews into `published` (existing parity — new reviews stay pending and are visible only to their author until that is added); business data previously in browser `localStorage` is not migrated per-user.
 
 ### Project skills
@@ -188,12 +191,14 @@ All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a5
 - Installed `pbakaus/impeccable` v4.13.20 project-level with `npx -y impeccable install --providers=opencode --scope=project --yes` → `.opencode/skills/impeccable/` (63 files, ~2.3 MB) and `.opencode/commands/impeccable.md`.
 - Also updated the existing user-level copy in `~/.config/opencode` (was v4.9.0) with `npx -y impeccable update --user --providers=opencode --yes`.
 - Update later with `npx -y impeccable update --providers=opencode --scope=project --yes`; usage is `/impeccable init` then `/impeccable critique <target>` in a fresh OpenCode session.
-- `impeccable doctor` reports missing `PRODUCT.md` / `DESIGN.md` in `packages/design-tokens`, `packages/ui`, `web` — expected until `/impeccable init` is run per workspace. No browser hook support for OpenCode.
+- `impeccable doctor` reports missing `PRODUCT.md` / `DESIGN.md` in `packages/design-tokens`, `packages/ui`, `apps/web`, `apps/admin` — expected until `/impeccable init` is run per workspace. No browser hook support for OpenCode.
 
 ## Child DOX Index
 
-- `web/AGENTS.md` — web app: product rules, design system, layout, trust/safety, routes and current implementation status (includes `web/README.md` as the design doc)
-- `web/src/db/AGENTS.md` — Drizzle schema, validation, migration rules and D1 setup
-- `web/src/server/AGENTS.md` — app API state/actions, auth guards and persistence contracts
-- `packages/AGENTS.md` — shared workspace packages (design tokens, UI)
+- `apps/web/AGENTS.md` — web app: product rules, design system, layout, trust/safety, routes and current implementation status (includes `apps/web/README.md` as the design doc)
+- `apps/admin/AGENTS.md` — admin app: separate TanStack Start Worker (`diemtua-admin`) for moderation, verification and reports
+- `packages/AGENTS.md` — shared workspace packages (design tokens, UI, core)
+- `packages/core/AGENTS.md` — shared Drizzle schema/validation, Better Auth, app API state/actions, static locations; links child docs
+- `packages/core/src/db/AGENTS.md` — Drizzle schema, validation, migration rules and D1 setup
+- `packages/core/src/server/AGENTS.md` — app API state/actions, auth guards and persistence contracts
 - `hosting/AGENTS.md` — Cloudflare Workers hosting helpers and domain proxy

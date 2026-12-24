@@ -23,5 +23,5 @@ minimumReleaseAgeExclude:
   - '@tanstack/virtual-file-routes@1.162.1'
   - cf@1.4.0
 packages:
-  - web
+  - apps/*
   - packages/*

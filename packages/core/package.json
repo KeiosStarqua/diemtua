@@ -1,0 +1,42 @@
+{
+  "name": "@diemtua/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Shared D1 schema, validation, Better Auth config, server actions and static data for DiemTua apps",
+  "exports": {
+    "./auth": "./src/lib/auth.ts",
+    "./auth-client": "./src/lib/auth-client.ts",
+    "./db": "./src/db/index.ts",
+    "./db/schema": "./src/db/schema/index.ts",
+    "./db/validation": "./src/db/validation.ts",
+    "./data/locations": "./src/data/locations.ts",
+    "./lib/app-types": "./src/lib/app-types.ts",
+    "./lib/categories": "./src/lib/categories.ts",
+    "./lib/geo": "./src/lib/geo.ts",
+    "./server/app": "./src/server/app.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tanstack/react-start": "1.170.3",
+    "better-auth": "^1.7.31",
+    "drizzle-orm": "^0.45.4",
+    "zod": "^4.6.7"
+  },
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "typescript": "^6.0.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -11,7 +11,7 @@
 
 ## Local Contracts
 
-- Values come from the design system in `web/AGENTS.md`; update both together.
+- Values come from the design system in `apps/web/AGENTS.md`; update both together.
 - Import once at the app's global stylesheet entry: `@import "@diemtua/design-tokens/tokens.css";`.
 - Font family is declared, not loaded — the app imports "Be Vietnam Pro".
 - Tailwind v4 apps map variables into `@theme` as needed.

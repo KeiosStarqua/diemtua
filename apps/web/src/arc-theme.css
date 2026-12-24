@@ -1,0 +1,97 @@
+/* Maps Arc semantic tokens onto DiemTua design tokens (light theme only).
+   Loaded after the Arc foundation so same-specificity overrides win. Brand hues stay untouched. */
+:root {
+  --neutral-0: #ffffff;
+  --neutral-1: #fbfcfa;
+  --neutral-2: #f7f8f5;
+  --neutral-3: #f0f4f1;
+  --neutral-4: #e4eae6;
+  --neutral-5: #d4ddd7;
+  --neutral-6: #b9c8c1;
+  --neutral-7: #60736c;
+  --neutral-8: #52655f;
+  --neutral-9: #3e5450;
+  --neutral-10: #2c403c;
+  --neutral-11: #20312e;
+
+  --background: var(--color-background);
+  --surface: var(--color-surface);
+  --surface-raised: var(--color-surface);
+  --surface-muted: var(--color-surface-muted);
+  --foreground: var(--color-text);
+  --text-secondary: var(--color-text-secondary);
+  --text-muted: var(--color-text-muted);
+  --border: var(--color-border);
+  --border-subtle: var(--color-border-subtle);
+  --border-strong: var(--color-border-strong);
+
+  --accent: var(--color-primary);
+  --accent-strong: var(--color-primary-hover);
+  --accent-subtle: var(--color-primary-soft);
+  --accent-foreground: #ffffff;
+  --link-accent: var(--color-primary);
+  --accent-soft: var(--color-primary-soft);
+  --accent-soft-hover: color-mix(in oklab, var(--color-primary) 14%, var(--color-surface));
+
+  --control-on: var(--color-primary);
+  --control-glyph: #ffffff;
+  --control-track: var(--color-border);
+  --control-track-hover: var(--color-border-strong);
+  --control-fill: var(--color-primary);
+  --control-thumb: #ffffff;
+  --control-thumb-on: #ffffff;
+
+  --success: var(--color-success);
+  --warning: var(--color-warning);
+  --danger: var(--color-error);
+  --info: var(--color-info);
+
+  /* Tinted badges and chart series use the AA strong variants on soft tints. */
+  --v2-green: var(--color-success-strong);
+  --v2-amber: var(--color-warning-strong);
+  --v2-red: var(--color-error-strong);
+  --v2-blue: var(--color-info-strong);
+  --tone-teal: var(--color-primary);
+  --tone-sky: var(--color-medical-strong);
+  --tone-orchid: var(--color-assessment-strong);
+  --tone-violet: var(--color-assessment-strong);
+  --tone-rose: var(--color-error-strong);
+  --tone-amber: var(--color-warning-strong);
+  --tone-green: var(--color-special-strong);
+
+  --series-1: var(--color-medical);
+  --series-2: var(--color-assessment);
+  --series-3: var(--color-warning);
+  --series-4: var(--color-special-education);
+
+  --shadow-resting: var(--elevation-resting);
+  --shadow-raised: var(--elevation-raised);
+  --shadow-floating: var(--elevation-floating);
+
+  --radius-control: var(--radius-btn);
+  --radius-panel: var(--radius-card);
+  --radius-surface: var(--radius-modal);
+  --radius-pill: 9999px;
+
+  --font-display: var(--font-sans);
+  --font-body: var(--font-sans);
+
+  --control-height-sm: var(--control-size-sm);
+  --control-height-md: var(--control-size-md);
+  --control-height-lg: var(--control-size-lg);
+
+  /* Flat surfaces instead of decorative gradients. */
+  --arc-gradient-from: var(--color-primary-soft);
+  --arc-gradient-to: var(--color-primary-soft);
+  --arc-gradient: var(--color-primary-soft);
+  --arc-gradient-foreground: var(--color-text);
+  --arc-gradient-soft: var(--color-primary-soft);
+  --arc-gradient-line: var(--color-border);
+  --arc-gradient-ink: var(--color-primary);
+
+  --scrim: var(--color-overlay);
+  --focus-outline: var(--color-focus);
+  --focus-outline-width: var(--focus-width);
+  --focus-outline-offset: var(--focus-offset);
+  --focus-ring: transparent;
+}

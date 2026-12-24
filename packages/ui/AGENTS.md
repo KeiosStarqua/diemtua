@@ -15,7 +15,7 @@
 
 - Add components with the shadcn CLI from `packages/ui` (`pnpm dlx shadcn@latest add <component>`); `components.json` routes generated files to `src/components`, `src/lib`, `src/hooks`.
 - Import from the package surface (`@diemtua/ui/components/button`, `@diemtua/ui/lib/utils`) and global styles once at app entry (`@import "@diemtua/ui/globals.css";`).
-- Not yet consumed by `web` (it uses its own Radix/shadcn ui under `web/src/components/ui`).
+- Not yet consumed by `apps/web` or `apps/admin` (they use their own local UI primitives under `apps/web/src/components/ui` and `apps/admin/src/routes/index.tsx`).
 
 ## Work Guidance
 

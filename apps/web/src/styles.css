@@ -1,0 +1,229 @@
+@import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap");
+@import "tw-animate-css";
+@import "@diemtua/design-tokens/tokens.css";
+@import "tailwindcss";
+@import "./components/arc/foundation.css";
+@import "./arc-theme.css";
+
+@theme {
+  --font-sans: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, sans-serif;
+
+  /* DiemTua brand tokens */
+  --color-primary: #176b60;
+  --color-primary-hover: #124c44;
+  --color-primary-soft: #e7f3ef;
+  --color-background: #f7f8f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #eef2ee;
+  --color-line: #d4ddd7;
+  --color-line-subtle: #e4eae6;
+  --color-line-strong: #b9c8c1;
+  --color-ink: #20312e;
+  --color-ink-soft: #60736c;
+  --color-ink-muted: #52655f;
+  --color-focus: #176b60;
+  --color-overlay: rgb(18 30 28 / 0.44);
+
+  --color-medical: #356da6;
+  --color-assessment: #7957a8;
+  --color-special: #28785c;
+
+  --color-success: #24764b;
+  --color-warning: #a36a17;
+  --color-error: #b84646;
+  --color-info: #285d91;
+
+  /* AA text on tinted badges — derived from the brand hues above, which stay unchanged */
+  --color-success-strong: #1c5d3a;
+  --color-warning-strong: #7c4f0e;
+  --color-destructive-strong: #963838;
+  --color-info-strong: #1f4f7a;
+  --color-medical-strong: #306295;
+  --color-assessment-strong: #6d4e97;
+  --color-special-strong: #246c53;
+
+  /* Elevation — soft warm-green tinted neutral */
+  --shadow-resting: 0 1px 2px rgb(32 49 46 / 0.06);
+  --shadow-raised: 0 8px 24px -10px rgb(32 49 46 / 0.18), 0 1px 3px rgb(32 49 46 / 0.06);
+  --shadow-floating: 0 18px 40px -12px rgb(32 49 46 / 0.24), 0 2px 8px rgb(32 49 46 / 0.08);
+
+  /* shadcn/ui semantic tokens mapped onto the DiemTua palette */
+  --color-foreground: #20312e;
+  --color-card: #ffffff;
+  --color-card-foreground: #20312e;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #20312e;
+  --color-primary-foreground: #ffffff;
+  --color-secondary: #e7f3ef;
+  --color-secondary-foreground: #124c44;
+  --color-muted: #eef2ee;
+  --color-muted-foreground: #60736c;
+  --color-accent: #e7f3ef;
+  --color-accent-foreground: #124c44;
+  --color-destructive: #b84646;
+  --color-destructive-foreground: #ffffff;
+  --color-border: #d4ddd7;
+  --color-input: #d4ddd7;
+  --color-ring: #176b60;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-card: 12px;
+  --radius-btn: 8px;
+  --radius-modal: 16px;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring;
+  }
+
+  html {
+    color-scheme: light;
+    accent-color: var(--color-primary);
+    font-size: 16px;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+
+  a {
+    color: var(--color-primary);
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  a:hover {
+    color: var(--color-primary-hover);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  h1 {
+    line-height: var(--line-height-h1);
+  }
+
+  h2 {
+    line-height: var(--line-height-h2);
+  }
+
+  h3 {
+    line-height: var(--line-height-h3);
+  }
+}
+
+.map-marker {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 2px solid var(--color-surface);
+  border-radius: 999px;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 30%, transparent);
+  color: var(--color-surface);
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: scale 120ms ease, box-shadow 120ms ease;
+}
+
+/* 44px touch target while keeping the 34px marker footprint */
+.map-marker::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+}
+
+.map-marker:hover {
+  scale: 1.12;
+  z-index: 2;
+}
+
+.map-marker:active {
+  scale: 1.06;
+  z-index: 2;
+}
+
+.map-marker:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+  z-index: 3;
+}
+
+.map-marker[data-selected="true"] {
+  scale: 1.18;
+  z-index: 2;
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
+.map-marker[data-categories*=","] {
+  border-color: var(--color-surface);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--color-text) 30%, transparent),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+@media (hover: none) {
+  .map-marker:not([data-selected="true"]):hover {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-marker {
+    transition: none;
+  }
+
+  .map-marker:hover,
+  .map-marker:active,
+  .map-marker[data-selected="true"] {
+    scale: 1;
+  }
+}
+
+.maplibregl-map {
+  font-family: var(--font-sans);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Keep toasts clear of the mobile bottom navigation and iOS safe area. */
+@media (max-width: 767px) {
+  .app-toast-stack {
+    bottom: calc(3.5rem + env(safe-area-inset-bottom) + var(--space-4)) !important;
+  }
+}
