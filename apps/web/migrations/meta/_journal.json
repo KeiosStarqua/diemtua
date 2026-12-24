@@ -50,6 +50,13 @@
       "when": 1798118601584,
       "tag": "0006_seed_real_locations",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798119176248,
+      "tag": "0007_remove_seed_locations",
+      "breakpoints": true
     }
   ]
 }

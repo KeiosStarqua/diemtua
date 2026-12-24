@@ -77,10 +77,10 @@ describe("Diem Tua API", () => {
     expect(nextBody.data[0]?.id).not.toBe(body.data[0]?.id);
 
     const search = await app.request(
-      `${origin}/v1/locations?q=${encodeURIComponent("Ánh Dương")}`,
+      `${origin}/v1/locations?q=${encodeURIComponent("Nhi Đồng 1")}`,
     );
     const searchBody = (await search.json()) as { data: Array<{ id: string }> };
-    expect(searchBody.data.some((item) => item.id === "anh-duong")).toBe(true);
+    expect(searchBody.data.some((item) => item.id === "benh-vien-nhi-dong-1")).toBe(true);
 
     const badCursor = await app.request(`${origin}/v1/locations?cursor=not-base64`);
     expect(badCursor.status).toBe(400);
@@ -91,7 +91,7 @@ describe("Diem Tua API", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        locationId: "anh-duong",
+        locationId: "benh-vien-nhi-dong-1",
         text: "Trải nghiệm đủ dài để gửi kiểm duyệt.",
         anonymous: false,
         metrics: { quality: 5, communication: 4, environment: 4, transparency: 3 },
@@ -115,7 +115,7 @@ describe("Diem Tua API", () => {
       method: "POST",
       headers: { "content-type": "application/json", cookie: parentCookie },
       body: JSON.stringify({
-        locationId: "anh-duong",
+        locationId: "benh-vien-nhi-dong-1",
         text: "Trải nghiệm đủ dài để gửi kiểm duyệt.",
         anonymous: false,
         metrics: { quality: 5, communication: 4, environment: 4, transparency: 3 },
@@ -125,7 +125,7 @@ describe("Diem Tua API", () => {
     const reviewBody = (await review.json()) as { data: { id: string; status: string } };
     expect(reviewBody.data.status).toBe("pending");
 
-    const publicReviews = await app.request(`${origin}/v1/locations/anh-duong/reviews`);
+    const publicReviews = await app.request(`${origin}/v1/locations/benh-vien-nhi-dong-1/reviews`);
     expect(((await publicReviews.json()) as { data: unknown[] }).data).toHaveLength(0);
 
     const forbidden = await app.request(`${origin}/v1/admin/submissions`, {
@@ -154,8 +154,8 @@ describe("Diem Tua API", () => {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
-        locationId: "anh-duong",
-        locationName: "Trung tâm Ánh Dương",
+        locationId: "benh-vien-nhi-dong-1",
+        locationName: "Bệnh viện Nhi Đồng 1",
         reason: "Thông tin liên hệ sai",
         details: "",
       }),
@@ -182,7 +182,7 @@ describe("Diem Tua API", () => {
     );
     expect(approve.status).toBe(200);
 
-    const published = await app.request(`${origin}/v1/locations/anh-duong/reviews`);
+    const published = await app.request(`${origin}/v1/locations/benh-vien-nhi-dong-1/reviews`);
     expect(((await published.json()) as { data: unknown[] }).data).toHaveLength(1);
 
     const moderate = await app.request(`${origin}/v1/admin/submissions/${submissionBody.data.id}`, {
@@ -192,14 +192,14 @@ describe("Diem Tua API", () => {
     });
     expect(moderate.status).toBe(200);
 
-    const verify = await app.request(`${origin}/v1/admin/locations/anh-duong/verification`, {
+    const verify = await app.request(`${origin}/v1/admin/locations/benh-vien-nhi-dong-1/verification`, {
       method: "PUT",
       headers: { ...adminHeaders, "content-type": "application/json" },
       body: JSON.stringify({ status: "outdated" }),
     });
     expect(verify.status).toBe(200);
 
-    const location = await app.request(`${origin}/v1/locations/anh-duong`);
+    const location = await app.request(`${origin}/v1/locations/benh-vien-nhi-dong-1`);
     const locationBody = (await location.json()) as { data: { verification: string } };
     expect(locationBody.data.verification).toBe("outdated");
 
