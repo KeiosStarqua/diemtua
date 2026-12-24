@@ -21,4 +21,5 @@ minimumReleaseAgeExclude:
   - '@tanstack/start-storage-context@1.167.44'
   - '@tanstack/virtual-file-routes@1.162.1'
 packages:
-  - .
+  - web
+  - packages/*
