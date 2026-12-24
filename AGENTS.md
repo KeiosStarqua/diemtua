@@ -139,18 +139,40 @@ The `web/` TanStack Start app deploys with `cf` (Cloudflare CLI 1.0) + `@cloudfl
 - `vite preview` takes a lock per project; another preview may already be running on port 3200, so use `--bypass-lock --port <port>` when needed.
 - Domain proxy: `hosting/diemtua-domain-proxy` (see its AGENTS.md/README) serves `https://diemtua.taquangkhoi.com` by forwarding to `diemtua-web`.
 
-### Auth & data (Better Auth + Cloudflare D1)
+### Auth & data (Better Auth + Drizzle ORM + Cloudflare D1)
 
-We use **Better Auth** (`better-auth`) for authentication, with **Cloudflare D1** (SQLite) as the database for all app data, including Better Auth's tables.
+All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in `web/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs.
 
-- Env (`.env`, never commit): `BETTER_AUTH_SECRET` (≥32 chars, high entropy; `openssl rand -base64 32`), `BETTER_AUTH_URL` (base URL, e.g. `http://localhost:3000`).
-- D1 database `diemtua-db`, ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca` (APAC), bound as `env.DB` in `web/cloudflare.config.ts`; `BETTER_AUTH_URL` is a text binding (`http://localhost:3000` in development mode, the production URL otherwise).
-- Server: `web/src/lib/auth.ts` (`database` via Drizzle adapter, email/password enabled, `cf-connecting-ip`, `tanstackStartCookies()` last). Client: `web/src/lib/auth-client.ts`. Route: `web/src/routes/api/auth/$.ts`.
-- Schema: `web/migrations/0001_better_auth.sql` (tables `user`, `session`, `account`, `verification`). Apply with `cd web && pnpm exec cf d1 migrations apply 1e44889c-1b6f-4acb-b6ec-a533e74fbaca [--local] --dir migrations`.
-- Local secret lives in `web/.dev.vars` (gitignored). Production `BETTER_AUTH_SECRET` is set on Worker `diemtua-web` with `cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-web --type secret_text --text <secret>`.
-- Verified live: `GET /api/auth/ok` returns `{"ok":true}`; sign-up smoke test created a user and returned the `__Secure-better-auth.session_token` cookie (test user deleted afterward).
+- Versions: `drizzle-orm` 0.45.x, `drizzle-kit` 0.31.x, `zod` 4.x, `vitest` 5.x. Do not swap the driver or add a second ORM.
+- DB client: `web/src/db/index.ts` — `drizzle(env.DB, { schema })`, importing `env` from `cloudflare:workers`. Server-only; never import it from client code.
+- Schema (source of truth): `web/src/db/schema/`
+  - `auth.ts` — Better Auth tables `user`, `session`, `account`, `verification`; keys must stay singular (`user`, not `users`) because the adapter is configured with `usePlural` off. `user.role` is `"parent" | "admin"` (default `"parent"`). Date columns use `integer(..., { mode: "timestamp_ms" })`.
+  - `locations.ts` — `savedLocation` (composite PK `userId + locationId`) and `locationVerification` (admin-set status override per location).
+  - `reviews.ts` — `review` (pending by default; metrics + computed `overall`; anonymous author label).
+  - `submissions.ts` — `contribution` (categories JSON, pending/approved/rejected) and `report` (anonymous allowed, `userId` nullable).
+  - `index.ts` re-exports all schema modules for Drizzle relational/config use.
+- Validation: `web/src/db/validation.ts` (Zod schemas for every mutation). Keep validation here, not in React components.
+- Better Auth server: `web/src/lib/auth.ts` — `database: drizzleAdapter(db, { provider: "sqlite", schema })`; `emailAndPassword` enabled; `user.additionalFields.role` is `input: false` so signups always create `"parent"` (passing `role: "admin"` in signup is ignored — verified). `tanstackStartCookies()` must remain the last plugin. Client: `web/src/lib/auth-client.ts`. Auth route: `web/src/routes/api/auth/$.ts`.
+- Admin role: promote an existing user explicitly with SQL, e.g. `cd web && pnpm exec cf d1 query 1e44889c-1b6f-4acb-b6ec-a533e74fbaca --sql "UPDATE user SET role='admin' WHERE email='you@example.com'"` (local: sqlite3 against the miniflare D1 SQLite file, or use `pnpm db:reset:local` then promote). Never let clients set `role`.
+- App API: `web/src/routes/api/app/$.ts` → `web/src/server/app.ts`.
+  - `GET /api/app/state` returns the signed-in user's visible state (`user`, `savedIds`, `reviews` = published + own, `myReviews`, `contributions`, `reports`, `verificationOverrides`). Guests get published reviews + overrides only.
+  - `POST /api/app/{saved,reviews,contributions,contributions/moderate,reports,verifications}`. Session via `auth.api.getSession({ headers: request.headers })`; mutations require login; `contributions/moderate` and `verifications` require `role === "admin"` server-side; reports are public. `reports` and contributions are only returned to admins (contributions: own for parents).
+  - Client store: `web/src/lib/store.tsx` loads state on mount and calls the API for every mutation; nothing is persisted in `localStorage` anymore. Types live in `web/src/lib/app-types.ts`. `account.tsx` uses `authClient` (`signUp.email`, `signIn.email`, `signOut`) and refreshes state after auth actions.
+  - Static directory/knowledge content remains in `web/src/data/locations.ts` and `knowledge.ts`; it is not in D1. Location IDs in DB rows refer to those static IDs and are validated against `LOCATIONS` server-side.
+- Migrations (safe workflow — do not bypass):
+  - History is a single clean Drizzle baseline `web/migrations/0000_init.sql` + `web/migrations/meta/` (generated 2026-12-24 from `web/src/db/schema`). The older `0001_better_auth.sql` was replaced after resetting local + remote schemas while auth tables were empty; remote `d1_migrations` records `0000_init.sql`. Never edit an applied migration; change schema files and generate a new one.
+  - Scripts (`cd web`): `pnpm db:generate` (drizzle-kit generate; review SQL before applying), `pnpm db:migrate:local`, `pnpm db:migrate:remote`, `pnpm db:reset:local` (wipes `web/.cloudflare/state` then reapplies all local migrations), `pnpm db:query` (`cf d1 query <db-id>`; remote only).
+  - **Never run `drizzle-kit push`** (especially against D1/production) and never use `cf d1 migrations create` for Drizzle-managed migrations.
+  - `cf d1 query --local` is **not implemented** by the local explorer (returns 404); to inspect local D1 use the SQLite file under `web/.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/` (e.g. `sqlite3 <file> ".tables"`), or the dev server local explorer. `pnpm db:query --sql ...` is for remote read queries.
+  - D1 applier records filenames relative to `web/migrations`; new flat SQL files from `drizzle-kit generate` apply in order. If applying to production, review generated SQL and confirm pending list first.
+- Local dev / secrets: `web/.dev.vars` (gitignored) holds local `BETTER_AUTH_SECRET`; production secret is set on Worker `diemtua-web` (`cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-web --type secret_text --text <secret>`). `BETTER_AUTH_URL` is `http://localhost:3000` in dev and `https://diemtua-web.diemtua.workers.dev` otherwise.
+- Verification (run before finishing DB work):
+  - `cd web && pnpm generate-routes` after adding/renaming a route file (otherwise `tsc` fails on `createFileRoute` path typing), then `pnpm typecheck`, `pnpm test`, `pnpm build`.
+  - `pnpm test` uses `web/vitest.config.ts` (plain Node env, no Vite/Cloudflare plugins). Do not remove it: loading `vite.config.ts`'s Cloudflare plugin in Vitest crashes with `ReferenceError: module is not defined` (`vite-plugin-cloudflare:dev`).
+  - Local smoke (dev server on :3000): `GET /api/app/state`; `POST /api/auth/sign-up/email` then state with cookie; POST saved/review/contribution/report; promote user to admin via local SQLite and verify moderation/verification; unauthenticated mutations return 401 and parent admin actions 403.
+  - Live smoke after deploy: `GET https://diemtua-web.diemtua.workers.dev/api/app/state`; production sign-up sets `__Secure-better-auth.session_token`; delete smoke-test users afterwards.
 - No login required to view map, read knowledge, read reviews, or report incorrect info (see `web/AGENTS.md`).
-- Remaining: `web/src/routes/account.tsx` still uses the demo localStorage auth in `web/src/lib/store.tsx`; wire `authClient` (sign-up/in/session/sign-out) when replacing demo auth. Regenerate/apply a migration when adding Better Auth plugins.
+- Known remaining work: no UI/endpoint yet to moderate pending reviews into `published` (existing parity — new reviews stay pending and are visible only to their author until that is added); business data previously in browser `localStorage` is not migrated per-user.
 
 ### Project skills
 
@@ -164,5 +186,7 @@ We use **Better Auth** (`better-auth`) for authentication, with **Cloudflare D1*
 ## Child DOX Index
 
 - `web/AGENTS.md` — web app: product rules, design system, layout, trust/safety, routes and current implementation status (includes `web/README.md` as the design doc)
+- `web/src/db/AGENTS.md` — Drizzle schema, validation, migration rules and D1 setup
+- `web/src/server/AGENTS.md` — app API state/actions, auth guards and persistence contracts
 - `packages/AGENTS.md` — shared workspace packages (design tokens, UI)
 - `hosting/AGENTS.md` — Cloudflare Workers hosting helpers and domain proxy

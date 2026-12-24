@@ -152,7 +152,7 @@ function LocationDetail() {
     return { ...metric, avg }
   })
 
-  function handleReviewSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleReviewSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!user || reviewText.trim().length < 10) {
       setReviewNotice('Vui lòng nhập ít nhất 10 ký tự chia sẻ của bạn.')
@@ -162,36 +162,48 @@ function LocationDetail() {
       Math.round(
         ((scores.quality + scores.communication + scores.environment + scores.transparency) / 4) * 10,
       ) / 10
-    addReview({
-      locationId: location!.id,
-      overall,
-      metrics: {
-        quality: scores.quality,
-        communication: scores.communication,
-        environment: scores.environment,
-        transparency: scores.transparency,
-      },
-      text: reviewText,
-      anonymous,
-    })
-    setReviewText('')
-    setAnonymous(false)
-    setReviewNotice(
-      'Đã gửi trải nghiệm của bạn. Đánh giá đang chờ kiểm duyệt và cơ sở có quyền phản hồi.',
-    )
+    try {
+      await addReview({
+        locationId: location!.id,
+        overall,
+        metrics: {
+          quality: scores.quality,
+          communication: scores.communication,
+          environment: scores.environment,
+          transparency: scores.transparency,
+        },
+        text: reviewText,
+        anonymous,
+      })
+      setReviewText('')
+      setAnonymous(false)
+      setReviewNotice(
+        'Đã gửi trải nghiệm của bạn. Đánh giá đang chờ kiểm duyệt và cơ sở có quyền phản hồi.',
+      )
+    } catch (submitError) {
+      setReviewNotice(
+        submitError instanceof Error ? submitError.message : 'Không gửi được đánh giá.',
+      )
+    }
   }
 
-  function handleReportSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleReportSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!location) return
-    addReport({
-      locationId: location.id,
-      locationName: location.name,
-      reason: reportReason,
-      details: reportDetails,
-    })
-    setReportDetails('')
-    setReportNotice('Cảm ơn bạn đã báo cáo. Thông tin sẽ được quản trị viên kiểm tra lại.')
+    try {
+      await addReport({
+        locationId: location.id,
+        locationName: location.name,
+        reason: reportReason,
+        details: reportDetails,
+      })
+      setReportDetails('')
+      setReportNotice('Cảm ơn bạn đã báo cáo. Thông tin sẽ được quản trị viên kiểm tra lại.')
+    } catch (submitError) {
+      setReportNotice(
+        submitError instanceof Error ? submitError.message : 'Không gửi được báo cáo.',
+      )
+    }
   }
 
   return (

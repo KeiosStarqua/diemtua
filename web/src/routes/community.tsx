@@ -120,23 +120,29 @@ export default function Community() {
     setStep((prev) => Math.min(4, prev + 1))
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (!user) {
       setError('Bạn cần đăng nhập để gửi đề xuất.')
       return
     }
-    addContribution({
-      name: draft.name.trim(),
-      categories: draft.categories,
-      address: draft.address.trim(),
-      lat: draft.point?.lat ?? null,
-      lng: draft.point?.lng ?? null,
-      phone: draft.phone.trim(),
-      services: draft.services.trim(),
-      source: draft.source.trim(),
-    })
-    setSubmitted(true)
+    try {
+      await addContribution({
+        name: draft.name.trim(),
+        categories: draft.categories,
+        address: draft.address.trim(),
+        lat: draft.point?.lat ?? null,
+        lng: draft.point?.lng ?? null,
+        phone: draft.phone.trim(),
+        services: draft.services.trim(),
+        source: draft.source.trim(),
+      })
+      setSubmitted(true)
+    } catch (submitError) {
+      setError(
+        submitError instanceof Error ? submitError.message : 'Không gửi được đề xuất.',
+      )
+    }
   }
 
   function resetForm() {

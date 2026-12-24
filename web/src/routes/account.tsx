@@ -18,7 +18,6 @@ import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
-import { RadioGroup, RadioGroupItem } from '../components/ui/radio-group'
 import {
   Select,
   SelectContent,
@@ -29,6 +28,7 @@ import {
 import { LOCATIONS } from '../data/locations'
 import { VERIFICATION, type VerificationStatus } from '../lib/categories'
 import { formatDate } from '../lib/geo'
+import { authClient } from '../lib/auth-client'
 import { useApp, type UserRole } from '../lib/store'
 
 export const Route = createFileRoute('/account')({
@@ -55,19 +55,58 @@ const STATUS_STYLES = {
 function Account() {
   const {
     user,
-    login,
-    logout,
+    refresh,
     savedIds,
-    reviews,
+    myReviews,
     contributions,
     reports,
     moderateContribution,
     verificationOverrides,
     setVerification,
   } = useApp()
+  const [authMode, setAuthMode] = useState<'signin' | 'signup'>('signin')
   const [name, setName] = useState('')
-  const [role, setRole] = useState<UserRole>('parent')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [submitting, setSubmitting] = useState(false)
   const [loginError, setLoginError] = useState('')
+
+  async function handleAuthSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (authMode === 'signup' && !name.trim()) {
+      setLoginError('Vui lòng nhập tên hiển thị.')
+      return
+    }
+    if (!email.trim() || !password) {
+      setLoginError('Vui lòng nhập email và mật khẩu.')
+      return
+    }
+    setSubmitting(true)
+    setLoginError('')
+    const result =
+      authMode === 'signup'
+        ? await authClient.signUp.email({
+            name: name.trim(),
+            email: email.trim(),
+            password,
+          })
+        : await authClient.signIn.email({
+            email: email.trim(),
+            password,
+          })
+    setSubmitting(false)
+    if (result.error) {
+      setLoginError(result.error.message ?? 'Không thể xác thực tài khoản.')
+      return
+    }
+    setPassword('')
+    await refresh()
+  }
+
+  async function handleLogout() {
+    await authClient.signOut()
+    await refresh()
+  }
 
   if (!user) {
     return (
@@ -84,56 +123,81 @@ function Account() {
             đồ, đọc kiến thức, xem đánh giá và báo cáo thông tin sai mà không cần tài khoản.
           </p>
 
-          <form
-            className="space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault()
-              if (!name.trim()) {
-                setLoginError('Vui lòng nhập tên hiển thị.')
-                return
-              }
-              setLoginError('')
-              login(name, role)
-            }}
-          >
+          <div className="mb-5 flex gap-2" role="group" aria-label="Chế độ tài khoản">
+            <Button
+              type="button"
+              variant={authMode === 'signin' ? 'default' : 'outline'}
+              className="flex-1 text-sm"
+              aria-pressed={authMode === 'signin'}
+              onClick={() => {
+                setAuthMode('signin')
+                setLoginError('')
+              }}
+            >
+              Đăng nhập
+            </Button>
+            <Button
+              type="button"
+              variant={authMode === 'signup' ? 'default' : 'outline'}
+              className="flex-1 text-sm"
+              aria-pressed={authMode === 'signup'}
+              onClick={() => {
+                setAuthMode('signup')
+                setLoginError('')
+              }}
+            >
+              Tạo tài khoản
+            </Button>
+          </div>
+
+          <form className="space-y-4" onSubmit={handleAuthSubmit}>
+            {authMode === 'signup' && (
+              <div>
+                <Label htmlFor="auth-name" className="mb-1.5">
+                  Tên hiển thị
+                </Label>
+                <Input
+                  id="auth-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="Ví dụ: Chị Lan"
+                  autoComplete="name"
+                />
+              </div>
+            )}
+
             <div>
-              <Label htmlFor="login-name" className="mb-1.5">
-                Tên hiển thị
+              <Label htmlFor="auth-email" className="mb-1.5">
+                Email
               </Label>
               <Input
-                id="login-name"
-                value={name}
-                onChange={(event) => setName(event.target.value)}
-                placeholder="Ví dụ: Chị Lan"
-                autoComplete="nickname"
+                id="auth-email"
+                type="email"
+                required
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="ban@vidu.com"
+                autoComplete="email"
               />
             </div>
 
-            <fieldset className="m-0 border-0 p-0">
-              <legend className="mb-2 p-0 text-sm font-medium text-ink">
-                Vai trò (bản demo)
-              </legend>
-              <RadioGroup
-                value={role}
-                onValueChange={(value) => setRole(value as UserRole)}
-                className="flex flex-wrap gap-2"
-              >
-                {(['parent', 'admin'] as UserRole[]).map((item) => (
-                  <Label
-                    key={item}
-                    htmlFor={`role-${item}`}
-                    className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-btn border px-3 text-sm font-normal ${
-                      role === item
-                        ? 'border-primary bg-primary-soft font-semibold text-primary-hover'
-                        : 'border-line text-ink-soft'
-                    }`}
-                  >
-                    <RadioGroupItem id={`role-${item}`} value={item} />
-                    {ROLE_LABEL[item]}
-                  </Label>
-                ))}
-              </RadioGroup>
-            </fieldset>
+            <div>
+              <Label htmlFor="auth-password" className="mb-1.5">
+                Mật khẩu
+              </Label>
+              <Input
+                id="auth-password"
+                type="password"
+                required
+                minLength={8}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                placeholder="Ít nhất 8 ký tự"
+                autoComplete={
+                  authMode === 'signup' ? 'new-password' : 'current-password'
+                }
+              />
+            </div>
 
             {loginError && (
               <Alert className="border-error/30 bg-error/10 px-3 py-2 text-error">
@@ -146,13 +210,17 @@ function Account() {
               className="border-transparent bg-primary-soft px-3 py-2.5 text-primary-hover"
             >
               <AlertDescription className="text-xs leading-relaxed text-primary-hover">
-                Đây là đăng nhập mô phỏng cho bản demo, lưu trong trình duyệt của bạn. Không nhập
-                thông tin cá nhân thật của trẻ hay hồ sơ y tế.
+                Tài khoản mới mặc định là Phụ huynh; quyền quản trị viên do hệ thống cấp. Không
+                nhập thông tin cá nhân thật của trẻ hay hồ sơ y tế.
               </AlertDescription>
             </Alert>
 
-            <Button type="submit" className="w-full">
-              Đăng nhập
+            <Button type="submit" className="w-full" disabled={submitting}>
+              {submitting
+                ? 'Đang xử lý…'
+                : authMode === 'signup'
+                  ? 'Tạo tài khoản'
+                  : 'Đăng nhập'}
             </Button>
           </form>
         </Card>
@@ -176,7 +244,7 @@ function Account() {
             </p>
           </div>
         </div>
-        <Button type="button" variant="outline" className="text-sm" onClick={logout}>
+        <Button type="button" variant="outline" className="text-sm" onClick={handleLogout}>
           <LogOut size={16} aria-hidden />
           Đăng xuất
         </Button>
@@ -227,7 +295,11 @@ function Account() {
                             type="button"
                             size="sm"
                             className="text-sm"
-                            onClick={() => moderateContribution(item.id, 'approved')}
+                            onClick={() => {
+                              void moderateContribution(item.id, 'approved').catch(
+                                (error) => console.error(error),
+                              )
+                            }}
                           >
                             <CheckCircle2 size={16} aria-hidden />
                             Duyệt và công bố
@@ -237,7 +309,11 @@ function Account() {
                             variant="outline"
                             size="sm"
                             className="text-sm"
-                            onClick={() => moderateContribution(item.id, 'rejected')}
+                            onClick={() => {
+                              void moderateContribution(item.id, 'rejected').catch(
+                                (error) => console.error(error),
+                              )
+                            }}
                           >
                             <XCircle size={16} aria-hidden />
                             Từ chối
@@ -278,9 +354,12 @@ function Account() {
                         </Label>
                         <Select
                           value={current}
-                          onValueChange={(value) =>
-                            setVerification(location.id, value as VerificationStatus)
-                          }
+                          onValueChange={(value) => {
+                            void setVerification(
+                              location.id,
+                              value as VerificationStatus,
+                            ).catch((error) => console.error(error))
+                          }}
                         >
                           <SelectTrigger
                             id={selectId}
@@ -361,16 +440,16 @@ function Account() {
           <div className="mb-3 flex items-center gap-2">
             <Star size={20} aria-hidden className="text-primary" />
             <h2 id="my-reviews-heading" className="m-0 text-xl font-semibold text-ink">
-              Đánh giá của tôi ({reviews.length})
+              Đánh giá của tôi ({myReviews.length})
             </h2>
           </div>
-          {reviews.length === 0 ? (
+          {myReviews.length === 0 ? (
             <Card className="p-5 text-sm text-ink-soft">
               Bạn chưa gửi đánh giá nào. Mở trang chi tiết một cơ sở để chia sẻ trải nghiệm.
             </Card>
           ) : (
             <ul className="m-0 list-none space-y-3 p-0">
-              {reviews.map((review) => {
+              {myReviews.map((review) => {
                 const location = LOCATIONS.find((loc) => loc.id === review.locationId)
                 return (
                   <li key={review.id}>
