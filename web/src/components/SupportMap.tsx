@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl'
 import { CATEGORIES } from '../lib/categories'
+import { OSM_STYLE } from '../lib/mapStyle'
 import type { LatLng, Bounds } from '../lib/geo'
 import type { Location } from '../data/locations'
 
@@ -13,19 +14,6 @@ type Props = {
   userPos?: LatLng | null
   center?: LatLng
   zoom?: number
-}
-
-export const OSM_STYLE = {
-  version: 8 as const,
-  sources: {
-    osm: {
-      type: 'raster' as const,
-      tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-      tileSize: 256,
-      attribution: '© Người đóng góp OpenStreetMap',
-    },
-  },
-  layers: [{ id: 'osm', type: 'raster' as const, source: 'osm' }],
 }
 
 export default function SupportMap({
@@ -62,6 +50,7 @@ export default function SupportMap({
       .then((mod) => {
         if (cancelled || !containerRef.current) return
         maplibreRef.current = mod
+        mod.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-gl-worker.mjs`)
         map = new mod.Map({
           container: containerRef.current,
           style: OSM_STYLE,
@@ -87,6 +76,9 @@ export default function SupportMap({
           if (cancelled) return
           setReady(true)
           emitBounds()
+        })
+        map.on('error', (event) => {
+          console.error('MapLibre error:', event.error ?? event)
         })
         map.on('moveend', emitBounds)
 

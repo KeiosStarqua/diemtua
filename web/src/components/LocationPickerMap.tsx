@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl'
-import { OSM_STYLE } from './SupportMap'
+import { OSM_STYLE } from '../lib/mapStyle'
 import type { LatLng } from '../lib/geo'
 
 type Props = {
@@ -29,6 +29,7 @@ export default function LocationPickerMap({ value, onChange }: Props) {
       .then((mod) => {
         if (cancelled || !containerRef.current) return
         maplibreRef.current = mod
+        mod.setWorkerUrl(`${import.meta.env.BASE_URL}maplibre-gl-worker.mjs`)
         map = new mod.Map({
           container: containerRef.current,
           style: OSM_STYLE,

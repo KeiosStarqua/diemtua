@@ -83,6 +83,7 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 - Scaffold: TanStack Start + React 19 + Tailwind CSS v4 (`web/`), pnpm. Routes still demo (`/`, `/about`).
 - `web/src/styles.css` currently uses the TanStack scaffold's sea/lagoon/Fraunces/Manrope theme — it must be migrated to the tokens above (Be Vietnam Pro, natural-green palette, radii/spacing tokens).
 - Map: MapLibre GL JS. We use **https://openfreemap.org/** (OpenFreeMap styles, e.g. `https://tiles.openfreemap.org/styles/liberty`) as the vector basemap provider to bring the map to life. Current `SupportMap` still uses OSM raster tiles; switch it to OpenFreeMap.
+- Map worker: MapLibre v6 expects `setWorkerUrl()` under bundlers; both maps point to `${BASE_URL}maplibre-gl-worker.mjs`, so keep `web/public/maplibre-gl-worker.mjs` in sync with `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` on upgrades (without it the canvas silently stays blank).
 - Recommended future stack (not yet installed): shadcn/ui, Lucide, Storybook, PostgreSQL + PostGIS, Better Auth, next-intl.
 - Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
 
