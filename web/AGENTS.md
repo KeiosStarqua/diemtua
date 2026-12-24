@@ -1,3 +1,74 @@
+## Project — Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
+
+Website is a **location-first** platform for parents of children with ADHD / special needs to find, verify and connect with support providers (medical, assessment, special education). It is **not** a hospital portal or a children's site.
+
+- Language: Vietnamese (UI copy), warm/trustworthy/empathetic tone.
+- Design style: Warm Minimalism; core pillars: Clarity, Trust, Empathy, Accessibility.
+- Target: WCAG 2.2 AA. Never use color alone to distinguish map categories.
+- Full design system: see [`README.md`](./README.md#design-system). This section is the working contract for changes.
+
+### Information architecture (3 branches)
+
+1. **Bản đồ hỗ trợ** — Đơn vị y khoa · Đơn vị lượng giá · Giáo dục đặc biệt · Chi tiết cơ sở
+2. **Kiến thức ADHD** — Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu
+3. **Cộng đồng** — Đánh giá cơ sở · Chia sẻ trải nghiệm · Đề xuất địa điểm · Báo cáo thông tin sai
+
+Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · Đánh giá của tôi · Đóng góp của tôi.
+
+### Layout rules
+
+- Map-first: desktop = left list/sidebar (~360–420px) + interactive map filling remaining space; search by name, service, area; list synced with visible map bounds; "near me" location mode.
+- Mobile = full-screen map + bottom sheet list; switch Map View / List View; bottom nav: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
+- Max content width 1440px; grid desktop 12 / tablet 8 / mobile 4 columns.
+- Location detail sections: Overview, Services, Eligibility, Professionals, Pricing, Contact, Opening hours, Reviews, Verification, Report. Primary actions: **Liên hệ cơ sở** and **Chỉ đường**.
+- No login required to view map, read knowledge, read reviews, or report incorrect info.
+
+### Design tokens (source of truth)
+
+```css
+:root {
+  --color-primary: #176B60;
+  --color-primary-hover: #124C44;
+  --color-primary-soft: #E7F3EF;
+  --color-background: #F7F8F5;
+  --color-surface: #FFFFFF;
+  --color-border: #D4DDD7;
+  --color-text: #20312E;
+  --color-text-secondary: #60736C;
+  --color-medical: #3B6EA8;        /* Đơn vị y khoa */
+  --color-assessment: #7957A8;     /* Đơn vị lượng giá */
+  --color-special-education: #278563; /* Giáo dục đặc biệt */
+  --color-success: #24764B;
+  --color-warning: #A36A17;
+  --color-error: #B84646;
+  --color-info: #285D91;
+  --font-sans: "Be Vietnam Pro", Inter, sans-serif;
+  --font-size-base: 16px;
+  --radius-sm: 6px; --radius-md: 8px; --radius-lg: 12px; --radius-xl: 16px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px;
+}
+```
+
+- Type scale: Display 40/700/1.2 · H1 32/600/1.3 · H2 24/600/1.4 · H3 20/600/1.4 · Body 16/400/1.6 · Small 14/400/1.5 · Label 14/500/1.5.
+- Components: button radius 8px, height 44–48px; input radius 8px; card radius 12px; modal radius 16px; border 1px; icon 20–24px.
+- A provider may offer multiple service types: markers, filters and info cards must support this and not rely on color alone.
+
+### Trust, safety & privacy (non-negotiable)
+
+- Verification labels are factual, not a certification of treatment quality: **Đã xác minh** (identity/activity checked against published criteria), **Chưa xác minh** (community-contributed, not fully checked), **Cần cập nhật** (info may have changed). Never use "Đã xác minh" to imply quality endorsement.
+- Never ask parents for child diagnosis records or health data to use normal features.
+- Reviews: require moderation, right of provider reply; show rating components (Chất lượng dịch vụ, Giao tiếp với phụ huynh, Môi trường dành cho trẻ, Minh bạch chi phí, Trải nghiệm tổng thể); allow anonymous ("Không công khai tên của tôi"); never display parent ratings as evidence of treatment efficacy; never share child name/photos/medical record.
+- Knowledge articles must show author + medical reviewer (if any), publish/update dates, references, and distinguish scientific research vs professional guidance vs personal experience; plain-language explanations of jargon; separate evidence from opinion.
+- Contribution flow: enter name/type → pick location on map + address → contact/services/source → submit for moderation → admin checks → published. Only Admins can moderate content or verify locations.
+
+### Current implementation status
+
+- Scaffold: TanStack Start + React 19 + Tailwind CSS v4 (`web/`), pnpm. Routes still demo (`/`, `/about`).
+- `web/src/styles.css` currently uses the TanStack scaffold's sea/lagoon/Fraunces/Manrope theme — it must be migrated to the tokens above (Be Vietnam Pro, natural-green palette, radii/spacing tokens).
+- Recommended future stack (not yet installed): MapLibre GL JS + OpenStreetMap, shadcn/ui, Lucide, Storybook, PostgreSQL + PostGIS, Better Auth, next-intl.
+- Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
+
 <!-- intent-skills:start -->
 ## Skill Loading
 

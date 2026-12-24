@@ -1,187 +1,247 @@
-Welcome to your new TanStack Start app!
+# Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
 
-# Getting Started
+Nền tảng **tìm kiếm, định hướng và kết nối phụ huynh với các đơn vị hỗ trợ trẻ**, đặc biệt là trẻ ADHD và trẻ có nhu cầu đặc biệt.
 
-To run this application:
+- **Design style:** Warm Minimalism
+- **Primary audience:** Phụ huynh có trẻ ADHD và trẻ có nhu cầu đặc biệt
+- **Core experience:** Location-first
+- **Brand personality:** Ấm áp, đáng tin cậy, đồng cảm
+- **Language:** Gần gũi, dễ hiểu, không phán xét
+- **Accessibility:** Hướng tới WCAG 2.2 AA
+- **Design philosophy:** Clarity, Trust, Empathy, Accessibility
+
+**Thông điệp thương hiệu đề xuất:** Đồng hành cùng cha mẹ, mở thêm cơ hội cho con.
+
+Không nên tạo cảm giác như một cổng thông tin bệnh viện hoặc một website dành cho trẻ em.
+
+## Getting Started
 
 ```bash
+cd web
 pnpm install
-pnpm dev
+pnpm dev        # http://localhost:3000
+pnpm build      # production build
 ```
 
-# Building For Production
+Stack hiện tại: TanStack Start + React 19 + TypeScript + Tailwind CSS v4 (pnpm). Routing kiểu file-based trong `web/src/routes` (`/`, `/about` là demo scaffold), layout gốc ở `web/src/routes/__root.tsx`. Server functions/API routes dùng `createServerFn` / route `server.handlers`.
 
-To build this application for production:
+Xem [`web/AGENTS.md`](./web/AGENTS.md) cho quy ước làm việc của agent.
 
-```bash
-pnpm build
-```
+---
 
-## Styling
+## Design System
 
-This project uses [Tailwind CSS](https://tailwindcss.com/) for styling.
+### 1. Information Architecture
 
-### Removing Tailwind CSS
+Website có ba nhánh chính:
 
-If you prefer not to use Tailwind CSS:
+| Nhánh | Nội dung |
+| --- | --- |
+| **Trang chủ** | Tìm kiếm sự hỗ trợ phù hợp cho con |
+| **Bản đồ hỗ trợ** | Đơn vị y khoa · Đơn vị lượng giá · Giáo dục đặc biệt · Chi tiết cơ sở |
+| **Kiến thức ADHD** | Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu |
+| **Cộng đồng** | Đánh giá cơ sở · Chia sẻ trải nghiệm · Đề xuất địa điểm · Báo cáo thông tin sai |
 
-1. Remove the demo pages in `src/routes/demo/`
-2. Replace the Tailwind import in `src/styles.css` with your own styles
-3. Remove `tailwindcss()` from the plugins array in `vite.config.ts`
-4. Remove `@tailwindcss/vite` and `tailwindcss` from `package.json`
+**Tài khoản phụ huynh:** Đăng nhập · Địa điểm đã lưu · Đánh giá của tôi · Đóng góp của tôi.
 
+### 2. Color System
 
+Phong cách màu xanh thiên nhiên kết hợp nền trắng kem, tạo cảm giác bình tĩnh và thân thiện.
 
-## Routing
+**Brand colors**
 
-This project uses [TanStack Router](https://tanstack.com/router) with file-based routing. Routes are managed as files in `src/routes`.
+| Token | Hex | Dùng cho |
+| --- | --- | --- |
+| Primary | `#176B60` | Hành động chính |
+| Primary Dark | `#124C44` | Hover, tiêu đề |
+| Primary Light | `#E7F3EF` | Nền nổi bật |
+| Background | `#F7F8F5` | Nền website |
+| Surface | `#FFFFFF` | Card, modal |
+| Text | `#20312E` | Nội dung chính |
+| Text secondary | `#60736C` | Nội dung phụ |
+| Border | `#D4DDD7` | Viền |
 
-### Adding A Route
+**Semantic colors:** Success `#24764B` · Warning `#A36A17` · Error `#B84646` · Information `#285D91`.
 
-To add a new route to your application just add a new file in the `./src/routes` directory.
+**Map category colors** — hệ thống màu quan trọng nhất cho trải nghiệm bản đồ:
 
-TanStack will automatically generate the content of the route file for you.
+| Loại hình | Hex |
+| --- | --- |
+| Đơn vị y khoa (Medical services) | `#3B6EA8` |
+| Đơn vị lượng giá (Assessment services) | `#7957A8` |
+| Cơ sở giáo dục đặc biệt (Special education) | `#278563` |
 
-Now that you have two routes you can use a `Link` component to navigate between them.
+Một cơ sở có thể cung cấp nhiều loại dịch vụ. Marker, bộ lọc và thẻ thông tin cần hỗ trợ điều này. Không sử dụng màu sắc làm phương tiện phân biệt duy nhất.
 
-### Adding Links
+### 3. Typography
 
-To use SPA (Single Page Application) navigation you will need to import the `Link` component from `@tanstack/react-router`.
+Font chính: **Be Vietnam Pro** (fallback: Inter, sans-serif).
 
-```tsx
-import { Link } from "@tanstack/react-router";
-```
+| Token | Size | Weight | Line height |
+| --- | --- | --- | --- |
+| Display | 40px | 700 | 1.2 |
+| H1 | 32px | 600 | 1.3 |
+| H2 | 24px | 600 | 1.4 |
+| H3 | 20px | 600 | 1.4 |
+| Body | 16px | 400 | 1.6 |
+| Small | 14px | 400 | 1.5 |
+| Label | 14px | 500 | 1.5 |
 
-Then anywhere in your JSX you can use it like so:
+### 4. Spacing & Layout
 
-```tsx
-<Link to="/about">About</Link>
-```
+Spacing theo bội số của 4px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64px.
 
-This will create a link that will navigate to the `/about` route.
+| Token | Giá trị |
+| --- | --- |
+| Card radius | 12px |
+| Button radius | 8px |
+| Input radius | 8px |
+| Modal radius | 16px |
+| Border width | 1px |
+| Button height | 44–48px |
+| Icon size | 20–24px |
+| Desktop grid | 12 columns |
+| Tablet grid | 8 columns |
+| Mobile grid | 4 columns |
+| Max content width | 1440px |
 
-More information on the `Link` component can be found in the [Link documentation](https://tanstack.com/router/v1/docs/framework/react/api/router/linkComponent).
+### 5. Core UI Components
 
-### Using A Layout
+- **Buttons:** Tìm cơ sở gần tôi (primary) · Đề xuất địa điểm mới · Lưu địa điểm · Xem thêm thông tin.
+- **Search & Filters:** Y khoa / Lượng giá / Giáo dục đặc biệt · Khoảng cách (Tất cả) · Độ tuổi hỗ trợ (Tất cả độ tuổi).
+- **Location Card:** ảnh minh họa, danh tính cơ sở đã xác minh, loại hình, tên trung tâm, điểm đánh giá (4.8 · 24 đánh giá), khoảng cách & địa chỉ, giờ làm việc, nhãn nhu cầu/dịch vụ (ADHD, Can thiệp giáo dục, Ngôn ngữ trị liệu), nút Xem chi tiết, Chỉ đường. Dữ liệu trong thiết kế minh họa là giả định.
 
-In the File Based Routing setup the layout is located in `src/routes/__root.tsx`. Anything you add to the root route will appear in all the routes. The route content will appear in the JSX where you render `{children}` in the `shellComponent`.
+### 6. Map-first Layout
 
-Here is an example layout that includes a header:
+- **Desktop:** sidebar danh sách bên trái (~360–420px), bản đồ tương tác chiếm phần còn lại; tìm kiếm theo tên cơ sở, dịch vụ, khu vực; đồng bộ kết quả danh sách với vùng bản đồ đang hiển thị; có chế độ tìm theo vị trí hiện tại.
+- **Mobile:** bản đồ toàn màn hình, bottom sheet danh sách, chuyển đổi Map View / List View; bottom navigation: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
 
-```tsx
-import { HeadContent, Scripts, createRootRoute } from '@tanstack/react-router'
+### 7. Location Detail Page
 
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
-      { title: 'My App' },
-    ],
-  }),
-  shellComponent: ({ children }) => (
-    <html lang="en">
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        <header>
-          <nav>
-            <Link to="/">Home</Link>
-            <Link to="/about">About</Link>
-          </nav>
-        </header>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-})
-```
+Các nhóm thông tin: **Overview** (tên, hình ảnh, loại hình) · **Services** · **Eligibility** (nhóm tuổi, nhu cầu hỗ trợ) · **Professionals** (chuyên môn nhân sự nếu có) · **Pricing** (chi phí/khoảng giá tham khảo nếu công bố) · **Contact** · **Opening hours** · **Reviews** · **Verification** (nguồn và thời điểm xác minh) · **Report**.
 
-More information on layouts can be found in the [Layouts documentation](https://tanstack.com/router/latest/docs/framework/react/guide/routing-concepts#layouts).
+Nút hành động chính: **Liên hệ cơ sở** và **Chỉ đường**.
 
-## Server Functions
+### 8. Parent Review System
 
-TanStack Start provides server functions that allow you to write server-side code that seamlessly integrates with your client components.
+- Biểu mẫu chia sẻ trải nghiệm chấm: Chất lượng dịch vụ, Giao tiếp với phụ huynh, Môi trường dành cho trẻ, Minh bạch chi phí, Trải nghiệm tổng thể; có ô trải nghiệm tự do và tuỳ chọn "Không công khai tên của tôi".
+- Không chia sẻ tên, hình ảnh, hồ sơ y tế hoặc thông tin nhận dạng trẻ.
+- Đánh giá cần được kiểm duyệt và cơ sở có quyền phản hồi. Điểm đánh giá của phụ huynh không được trình bày như bằng chứng về hiệu quả điều trị.
 
-```tsx
-import { createServerFn } from '@tanstack/react-start'
+### 9. ADHD Research & Knowledge
 
-const getServerTime = createServerFn({
-  method: 'GET',
-}).handler(async () => {
-  return new Date().toISOString()
-})
+Mỗi bài viết cần hiển thị:
 
-// Use in a component
-function MyComponent() {
-  const [time, setTime] = useState('')
-  
-  useEffect(() => {
-    getServerTime().then(setTime)
-  }, [])
-  
-  return <div>Server time: {time}</div>
+- Tác giả và người thẩm định chuyên môn (nếu có).
+- Ngày xuất bản, ngày cập nhật.
+- Nguồn tham khảo.
+- Phân biệt nghiên cứu khoa học, hướng dẫn chuyên môn và trải nghiệm cá nhân.
+- Ngôn ngữ phổ thông, giải thích thuật ngữ chuyên ngành.
+
+### 10. User Authentication & Contribution
+
+Không yêu cầu đăng nhập để xem bản đồ hoặc đọc kiến thức.
+
+| Tính năng | Khách | Phụ huynh đăng nhập | Admin |
+| --- | --- | --- | --- |
+| Xem bản đồ | ✓ | ✓ | ✓ |
+| Đọc kiến thức | ✓ | ✓ | ✓ |
+| Xem đánh giá | ✓ | ✓ | ✓ |
+| Lưu địa điểm | — | ✓ | ✓ |
+| Viết đánh giá | — | ✓ | ✓ |
+| Đề xuất cơ sở | — | ✓ | ✓ |
+| Báo cáo thông tin sai | ✓ | ✓ | ✓ |
+| Kiểm duyệt nội dung | — | — | ✓ |
+| Xác minh địa điểm | — | — | ✓ |
+
+Quy trình đóng góp địa điểm mới: (1) nhập tên và loại hình cơ sở → (2) chọn vị trí trên bản đồ và nhập địa chỉ → (3) cung cấp liên hệ, dịch vụ, nguồn thông tin → (4) gửi để kiểm duyệt → (5) quản trị viên kiểm tra → (6) công bố trên bản đồ.
+
+### 11. Trust & Safety
+
+| Nhãn | Ý nghĩa |
+| --- | --- |
+| Đã xác minh | Danh tính hoặc hoạt động của cơ sở đã được kiểm tra theo tiêu chí công bố |
+| Chưa xác minh | Thông tin do cộng đồng đóng góp, chưa được kiểm tra đầy đủ |
+| Cần cập nhật | Thông tin có thể đã thay đổi |
+
+Không dùng nhãn "Đã xác minh" để ngụ ý website chứng nhận chất lượng điều trị. Không yêu cầu phụ huynh cung cấp hồ sơ chẩn đoán hoặc dữ liệu sức khỏe của trẻ để dùng các tính năng thông thường.
+
+### 12. Design Tokens
+
+```css
+:root {
+  /* Brand */
+  --color-primary: #176B60;
+  --color-primary-hover: #124C44;
+  --color-primary-soft: #E7F3EF;
+
+  /* Surface */
+  --color-background: #F7F8F5;
+  --color-surface: #FFFFFF;
+  --color-border: #D4DDD7;
+
+  /* Text */
+  --color-text: #20312E;
+  --color-text-secondary: #60736C;
+
+  /* Map categories */
+  --color-medical: #3B6EA8;
+  --color-assessment: #7957A8;
+  --color-special-education: #278563;
+
+  /* Semantic */
+  --color-success: #24764B;
+  --color-warning: #A36A17;
+  --color-error: #B84646;
+  --color-info: #285D91;
+
+  /* Typography */
+  --font-sans: "Be Vietnam Pro", Inter, sans-serif;
+  --font-size-base: 16px;
+
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
 }
 ```
 
-## API Routes
+### 13. Recommended Frontend Stack
 
-You can create API routes by using the `server` property in your route definitions:
+Stack hiện tại mới là scaffold TanStack Start; các mục dưới đây là đề xuất cho phát triển open-source:
 
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-import { json } from '@tanstack/react-start'
+| Thành phần | Công nghệ đề xuất |
+| --- | --- |
+| Frontend | Next.js + TypeScript (hiện tại: TanStack Start) |
+| Styling | Tailwind CSS |
+| UI Components | shadcn/ui |
+| Map Engine | MapLibre GL JS |
+| Map Data | OpenStreetMap |
+| Icons | Lucide |
+| Design System Documentation | Storybook |
+| Database | PostgreSQL + PostGIS |
+| Authentication | Better Auth |
+| Internationalization | next-intl |
 
-export const Route = createFileRoute('/api/hello')({
-  server: {
-    handlers: {
-      GET: () => json({ message: 'Hello, World!' }),
-    },
-  },
-})
-```
+### 14. Design Principles
 
-## Data Fetching
+- **Map first:** Phụ huynh đến website để tìm được sự hỗ trợ, không phải để đọc quảng cáo.
+- **Trust first:** Luôn minh bạch nguồn gốc và trạng thái xác minh thông tin.
+- **Privacy first:** Bảo vệ thông tin của trẻ và gia đình.
+- **Accessibility first:** Chữ dễ đọc, tương phản tốt, thao tác đơn giản.
+- **Community driven:** Phụ huynh có thể cùng nhau xây dựng và cải thiện dữ liệu.
+- **Evidence based:** Phân biệt kiến thức khoa học với ý kiến cá nhân.
 
-There are multiple ways to fetch data in your application. You can use TanStack Query to fetch data from a server. But you can also use the `loader` functionality built into TanStack Router to load the data for a route before it's rendered.
+Mục tiêu trải nghiệm: khi phụ huynh mở website lần đầu, họ cảm thấy **mình không đơn độc và có thể tìm được nơi phù hợp để bắt đầu.**
 
-For example:
-
-```tsx
-import { createFileRoute } from '@tanstack/react-router'
-
-export const Route = createFileRoute('/people')({
-  loader: async () => {
-    const response = await fetch('https://swapi.dev/api/people')
-    return response.json()
-  },
-  component: PeopleComponent,
-})
-
-function PeopleComponent() {
-  const data = Route.useLoaderData()
-  return (
-    <ul>
-      {data.results.map((person) => (
-        <li key={person.name}>{person.name}</li>
-      ))}
-    </ul>
-  )
-}
-```
-
-Loaders simplify your data fetching logic dramatically. Check out more information in the [Loader documentation](https://tanstack.com/router/latest/docs/framework/react/guide/data-loading#loader-parameters).
-
-
-# Demo files
-
-Files prefixed with `demo` can be safely deleted. They are there to provide a starting point for you to play around with the features you've installed.
-
-
-# Learn More
-
-You can learn more about all of the offerings from TanStack in the [TanStack documentation](https://tanstack.com).
-
-For TanStack Start specific documentation, visit [TanStack Start](https://tanstack.com/start).
+> Lưu ý: giao diện/design system trên là minh họa, chưa phải website vận hành; độ tương phản và khả năng tiếp cận cần được kiểm thử khi triển khai. `web/src/styles.css` hiện vẫn dùng theme scaffold cũ (Fraunces/Manrope, bảng màu sea/lagoon) và cần được chuyển sang các token ở trên.
