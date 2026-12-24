@@ -33,14 +33,20 @@ export function CategoryIcon({
   return <Icon size={size} aria-hidden />
 }
 
+const CATEGORY_TEXT_CLASS: Record<Category, string> = {
+  medical: 'text-medical-strong',
+  assessment: 'text-assessment-strong',
+  special: 'text-special-strong',
+}
+
 export function CategoryBadge({ category }: { category: Category }) {
   const config = CATEGORIES[category]
   return (
     <Badge
       variant="outline"
-      className="gap-1.5 font-medium"
+      className={`gap-1.5 font-semibold ${CATEGORY_TEXT_CLASS[category]}`}
       style={{
-        color: config.color,
+        // Strong hue keeps ≥5:1 text contrast on the 7% tint over any shell surface.
         backgroundColor: `${config.color}12`,
         borderColor: `${config.color}55`,
       }}
@@ -60,9 +66,9 @@ export function VerificationBadge({
 }) {
   const config = VERIFICATION[status]
   const styles: Record<VerificationStatus, string> = {
-    verified: 'border-success/30 bg-success/10 text-success',
-    unverified: 'border-warning/30 bg-warning/10 text-warning',
-    outdated: 'border-warning/30 bg-warning/10 text-warning',
+    verified: 'border-success/30 bg-success/10 text-success-strong',
+    unverified: 'border-warning/30 bg-warning/10 text-warning-strong',
+    outdated: 'border-warning/30 bg-warning/10 text-warning-strong',
   }
   const Icon = status === 'verified' ? ShieldCheck : status === 'outdated' ? Clock : ShieldAlert
   return (

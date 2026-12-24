@@ -3,8 +3,6 @@
 @import "@diemtua/design-tokens/tokens.css";
 @import "tailwindcss";
 
-@custom-variant dark (&:is(.dark *));
-
 @theme {
   --font-sans: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, sans-serif;
 
@@ -26,6 +24,14 @@
   --color-warning: #a36a17;
   --color-error: #b84646;
   --color-info: #285d91;
+
+  /* AA text on tinted badges — derived from the brand hues above, which stay unchanged */
+  --color-success-strong: #1c5d3a;
+  --color-warning-strong: #7c4f0e;
+  --color-destructive-strong: #963838;
+  --color-medical-strong: #306295;
+  --color-assessment-strong: #6d4e97;
+  --color-special-strong: #246c53;
 
   /* shadcn/ui semantic tokens mapped onto the DiemTua palette */
   --color-foreground: #20312e;
@@ -57,10 +63,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   html {
+    color-scheme: light;
+    accent-color: var(--color-primary);
     font-size: 16px;
   }
 
@@ -73,9 +81,15 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  ::selection {
+    background-color: var(--color-primary-soft);
+    color: var(--color-text);
+  }
+
   a {
     color: var(--color-primary);
     text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
   }
 
   a:hover {
@@ -83,42 +97,102 @@
   }
 
   :focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-primary) 70%, white);
+    outline: 3px solid var(--color-primary);
     outline-offset: 2px;
   }
 
   h1,
   h2,
   h3 {
-    line-height: 1.3;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+
+  h1 {
+    line-height: var(--line-height-h1);
+  }
+
+  h2 {
+    line-height: var(--line-height-h2);
+  }
+
+  h3 {
+    line-height: var(--line-height-h3);
   }
 }
 
 .map-marker {
+  position: relative;
   display: grid;
   place-items: center;
   width: 34px;
   height: 34px;
   padding: 0;
-  border: 2px solid #fff;
+  border: 2px solid var(--color-surface);
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgba(32, 49, 46, 0.3);
-  color: #fff;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 30%, transparent);
+  color: var(--color-surface);
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  transition: transform 120ms ease;
+  transition: scale 120ms ease, box-shadow 120ms ease;
 }
 
-.map-marker:hover,
-.map-marker[data-selected="true"] {
-  transform: scale(1.18);
+/* 44px touch target while keeping the 34px marker footprint */
+.map-marker::before {
+  content: '';
+  position: absolute;
+  inset: -5px;
+  border-radius: 999px;
+}
+
+.map-marker:hover {
+  scale: 1.12;
   z-index: 2;
 }
 
+.map-marker:active {
+  scale: 1.06;
+  z-index: 2;
+}
+
+.map-marker:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 3px;
+  z-index: 3;
+}
+
+.map-marker[data-selected="true"] {
+  scale: 1.18;
+  z-index: 2;
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+
 .map-marker[data-categories*=","] {
-  border-color: #fff;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px rgba(32, 49, 46, 0.25);
+  border-color: var(--color-surface);
+  box-shadow:
+    0 2px 8px color-mix(in srgb, var(--color-text) 30%, transparent),
+    0 0 0 2px var(--color-surface),
+    0 0 0 4px color-mix(in srgb, var(--color-text) 25%, transparent);
+}
+
+@media (hover: none) {
+  .map-marker:not([data-selected="true"]):hover {
+    scale: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-marker {
+    transition: none;
+  }
+
+  .map-marker:hover,
+  .map-marker:active,
+  .map-marker[data-selected="true"] {
+    scale: 1;
+  }
 }
 
 .maplibregl-map {
