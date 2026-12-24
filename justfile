@@ -4,6 +4,7 @@ set positional-arguments
 
 web := "apps/web"
 admin := "apps/admin"
+backend := "apps/backend"
 core := "packages/core"
 
 # List available recipes
@@ -22,24 +23,35 @@ dev:
 dev-admin:
     cd {{admin}} && pnpm dev
 
-# Build the web and admin apps
+# Run the API backend on Cloudflare Worker dev (localhost:3002)
+dev-backend:
+    cd {{backend}} && pnpm dev
+
+# Run the API backend on Node.js + SQLite (localhost:3002)
+dev-backend-node:
+    cd {{backend}} && pnpm dev:node
+
+# Build the web, admin and backend apps
 build:
     cd {{web}} && pnpm build
     cd {{admin}} && pnpm build
+    cd {{backend}} && pnpm build
 
 # Preview the web app production build
 preview:
     cd {{web}} && pnpm preview
 
-# Type-check shared core, web and admin apps
+# Type-check shared core, web, admin and backend
 typecheck:
     cd {{core}} && pnpm typecheck
     cd {{web}} && pnpm typecheck
     cd {{admin}} && pnpm typecheck
+    cd {{backend}} && pnpm typecheck
 
-# Run shared core unit tests
+# Run shared core and backend unit tests
 test:
     cd {{core}} && pnpm test
+    cd {{backend}} && pnpm test
 
 # Regenerate TanStack Router route trees (also runs on build)
 routes:
@@ -56,6 +68,10 @@ deploy:
 # Deploy the admin Worker to Cloudflare
 deploy-admin:
     cd {{admin}} && pnpm deploy
+
+# Deploy the API Worker to Cloudflare
+deploy-backend:
+    cd {{backend}} && pnpm deploy
 
 # Generate a Drizzle migration from schema changes (review SQL before applying)
 db-generate:

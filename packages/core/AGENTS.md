@@ -2,12 +2,12 @@
 
 ## Purpose
 
-`@diemtua/core`: shared server/auth/data layer for both `apps/web` and `apps/admin` — Drizzle D1 schema and client, Zod validation, Better Auth config/client, app API state/actions, static location data and pure domain types/helpers.
+`@diemtua/core`: shared server/auth/data layer for `apps/web`, `apps/admin` and `apps/backend` — Drizzle D1 schema and client, Zod validation, runtime-neutral Better Auth factory and env-bound auth config, app API state/actions, static location data and pure domain types/helpers.
 
 ## Ownership
 
 - `src/db/` — Drizzle schema (`schema/`), DB client (`index.ts`), Zod mutation validation (`validation.ts`, tests)
-- `src/lib/` — Better Auth server (`auth.ts`), auth client (`auth-client.ts`), app types (`app-types.ts`), categories/verification metadata (`categories.ts`), pure geo/date helpers (`geo.ts`)
+- `src/lib/` — Better Auth server (`auth.ts`) via runtime-neutral `createAuth` factory (`auth-factory.ts`, exported as `@diemtua/core/auth/create` for `apps/backend`), auth client (`auth-client.ts`), app types (`app-types.ts`), categories/verification metadata (`categories.ts`), pure geo/date helpers (`geo.ts`)
 - `src/server/` — app API `getAppState` and `handleAppAction` mounted by both apps at `/api/app/$`
 - `src/data/locations.ts` — static location directory (web knowledge articles stay in `apps/web/src/data/knowledge.ts`)
 - `src/env.d.ts` — Cloudflare `Env` contract (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`) for standalone typecheck
@@ -17,7 +17,7 @@
 
 - DB migrations/config/scripts remain in `apps/web` (`drizzle.config.ts` points here); schema is the source of truth and shared by both Workers.
 - Server-only modules (`db/`, `auth.ts`, `server/app.ts`) import `env` from `cloudflare:workers`; never import them from client components.
-- Both apps must keep identical D1 and Better Auth env binding names (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`). Session cookies are host-scoped per Worker; shared user/session tables live in D1.
+- Both apps and `apps/backend` must keep identical D1 and Better Auth env binding names (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`). Session cookies are host-scoped per Worker; shared user/session tables live in D1. `auth-factory.ts` (`@diemtua/core/auth/create`) constructs Better Auth without `cloudflare:workers` or TanStack plugins so backend runs it on Workers and Node/SQLite; keep its options aligned with `auth.ts`.
 - Validation schemas live in `src/db/validation.ts`; never duplicate or loosen them in app code.
 - Do not use app-local `#/*` imports inside this package; use relative imports so apps can consume source through package exports.
 - Never destroy DB data/schema without explicit user approval (see root `AGENTS.md`).

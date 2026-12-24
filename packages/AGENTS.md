@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Shared workspace packages consumed by `apps/web` and `apps/admin`: design tokens, UI primitives and the shared server/data core.
+Shared workspace packages consumed by `apps/web`, `apps/admin` and `apps/backend`: design tokens, UI primitives and the shared server/data core.
 
 ## Ownership
 

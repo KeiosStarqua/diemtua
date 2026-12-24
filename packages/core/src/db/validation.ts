@@ -6,6 +6,9 @@ const categories = z
   .min(1, "Vui lòng chọn ít nhất một loại hình.")
   .max(3);
 
+export const verificationStatusSchema = z.enum(["verified", "unverified", "outdated"]);
+export const contributionStatusSchema = z.enum(["approved", "rejected"]);
+
 export const toggleSavedSchema = z.object({
   locationId,
 });
@@ -39,7 +42,7 @@ export const createContributionSchema = z.object({
 
 export const moderateContributionSchema = z.object({
   id: z.string().trim().min(1),
-  status: z.enum(["approved", "rejected"]),
+  status: contributionStatusSchema,
 });
 
 export const createReportSchema = z.object({
@@ -51,5 +54,5 @@ export const createReportSchema = z.object({
 
 export const setVerificationSchema = z.object({
   locationId,
-  status: z.enum(["verified", "unverified", "outdated"]),
+  status: verificationStatusSchema,
 });

@@ -128,27 +128,28 @@ Note: the Cloudflare MCP `accounts_list` tool may only show `Tôi Khôi`; `user_
 
 ### Deploy (Cloudflare Workers)
 
-- **Auto-deploy (user preference):** after any verified change under `apps/web/`, `apps/admin/`, or shared `packages/`/`hosting/` that affects the deployed apps, run the relevant deploy automatically without asking (`just deploy` for web, `just deploy-admin` for admin), then verify the live Workers (`https://diemtua-web.diemtua.workers.dev`, `https://diemtua-admin.diemtua.workers.dev`) and report the deploy result. Skip auto-deploy only when verification fails or the user explicitly says not to deploy.
+- **Auto-deploy (user preference):** after any verified change under `apps/web/`, `apps/admin/`, `apps/backend/`, or shared `packages/`/`hosting/` that affects the deployed apps, run the relevant deploy automatically without asking (`just deploy` for web, `just deploy-admin` for admin, `just deploy-backend` for backend), then verify the live Workers (`https://diemtua-web.diemtua.workers.dev`, `https://diemtua-admin.diemtua.workers.dev`, `https://diemtua-api.diemtua.workers.dev`) and report the deploy result. Skip auto-deploy only when verification fails or the user explicitly says not to deploy.
 
-The `apps/web/` and `apps/admin/` TanStack Start apps deploy with `cf` (Cloudflare CLI 1.0) + `@cloudflare/vite-plugin` v2:
+The `apps/web/`, `apps/admin/` and `apps/backend/` apps deploy with `cf` (Cloudflare CLI 1.0) + `@cloudflare/vite-plugin` v2:
 
-- Configs: `apps/web/cloudflare.config.ts` (Worker `diemtua-web`) and `apps/admin/cloudflare.config.ts` (Worker `diemtua-admin`); both pin `accountId` to DiemTua, share entrypoint `@tanstack/react-start/server-entry`, compatibility date `2026-12-24`, and bind the same D1 `diemtua-db` as `env.DB`.
-- Deploy: `cd apps/web && pnpm deploy` / `cd apps/admin && pnpm deploy` (runs `cf deploy`, which builds with Vite and uploads to Cloudflare); or root `just deploy` / `just deploy-admin`. Local preview: `pnpm build && pnpm exec vite preview`.
-- Account `workers.dev` subdomain: `diemtua` (registered 2026-12-24). Live URLs: https://diemtua-web.diemtua.workers.dev and https://diemtua-admin.diemtua.workers.dev
+- Configs: `apps/web/cloudflare.config.ts` (Worker `diemtua-web`), `apps/admin/cloudflare.config.ts` (Worker `diemtua-admin`), `apps/backend/cloudflare.config.ts` (Worker `diemtua-api`); all pin `accountId` to DiemTua, share compatibility date `2026-12-24`. Web/admin use entrypoint `@tanstack/react-start/server-entry` and bind D1 `diemtua-db` as `env.DB`; backend uses entrypoint `src/worker.ts` and the same `env.DB`.
+- Deploy: `cd apps/web && pnpm deploy` / `cd apps/admin && pnpm deploy` / `cd apps/backend && pnpm deploy` (runs `cf deploy`, which builds with Vite and uploads to Cloudflare); or root `just deploy` (web), `just deploy-admin`, `just deploy-backend`. Local preview: `pnpm build && pnpm exec vite preview`.
+- Account `workers.dev` subdomain: `diemtua` (registered 2026-12-24). Live URLs: https://diemtua-web.diemtua.workers.dev, https://diemtua-admin.diemtua.workers.dev and https://diemtua-api.diemtua.workers.dev (Hono API; `/docs` Scalar, `/openapi.json`).
+- Backend also self-hosts on Node.js + SQLite: `apps/backend/src/node.ts` (`@hono/node-server` + better-sqlite3) runs the shared migrations from `apps/web/migrations` on startup; root `docker-compose.yml` builds `apps/backend/Dockerfile`, exposes `:3002` and persists SQLite in volume `diemtua-data`. Env: `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL` (default `http://localhost:3002`), `CORS_ORIGINS`, `DATABASE_PATH`, `MIGRATIONS_DIR`, `PORT`. API worker `CORS_ORIGINS`/`BETTER_AUTH_URL` are mode-specific in `apps/backend/cloudflare.config.ts` (dev `http://localhost:3002`; prod trusted origins web/admin workers.dev + `https://diemtua.taquangkhoi.com`). Its production `BETTER_AUTH_SECRET` is set like the apps: `cd apps/backend && pnpm exec cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-api --type secret_text --text <secret>`.
 - Build output: `<app>/.cloudflare/output/` (gitignored); generated types: `<app>/.cloudflare/types/` (gitignored).
 - `workerd` is approved in root `pnpm-workspace.yaml` `allowBuilds` so installs don't fail on ignored build scripts.
 - Note: an existing Worker named `web` already exists in the DiemTua account (custom domain `hackrack.taquangkhoi.com`), so the web app uses `diemtua-web` instead to avoid overwriting it.
 - `vite preview` takes a lock per project; another preview may already be running on port 3200, so use `--bypass-lock --port <port>` when needed.
 - Domain proxy: `hosting/diemtua-domain-proxy` (see its AGENTS.md/README) serves `https://diemtua.taquangkhoi.com` by forwarding to `diemtua-web`.
-- Dev servers: web on `localhost:3000` (`just dev`), admin on `localhost:3001` (`just dev-admin`).
+- Dev servers: web on `localhost:3000` (`just dev`), admin on `localhost:3001` (`just dev-admin`), backend on `localhost:3002` (`just dev-backend` for Worker dev, `just dev-backend-node` for Node + SQLite).
 
 ### Task runner (`justfile`)
 
-Root `justfile` wraps the app/package workspace commands. Run `just` / `just --list`; key recipes: `just dev` (web :3000), `just dev-admin` (admin :3001), `just build` (web + admin), `just preview`, `just deploy` (web), `just deploy-admin` (admin), `just typecheck` (core + web + admin), `just test` (core), `just check` (typecheck + test + build), `just routes`, `just install`, and DB recipes `just db-generate`, `just db-migrate-local`, `just db-migrate-remote`, `just db-reset-local`, `just db-query "<sql>"` (remote; wrappers run from `apps/web`). Recipes delegate to workspace scripts; do not duplicate migration logic in the justfile.
+Root `justfile` wraps the app/package workspace commands. Run `just` / `just --list`; key recipes: `just dev` (web :3000), `just dev-admin` (admin :3001), `just dev-backend` (API Worker dev :3002), `just dev-backend-node` (API on Node + SQLite :3002), `just build` (web + admin + backend), `just preview`, `just deploy` (web), `just deploy-admin` (admin), `just deploy-backend` (API), `just typecheck` (core + web + admin + backend), `just test` (core + backend), `just check` (typecheck + test + build), `just routes`, `just install`, and DB recipes `just db-generate`, `just db-migrate-local`, `just db-migrate-remote`, `just db-reset-local`, `just db-query "<sql>"` (remote; wrappers run from `apps/web`). Recipes delegate to workspace scripts; do not duplicate migration logic in the justfile.
 
 ### Auth & data (Better Auth + Drizzle ORM + Cloudflare D1)
 
-All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in both `apps/web/cloudflare.config.ts` and `apps/admin/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs. Shared server/auth/data code lives in workspace package `@diemtua/core` (`packages/core`).
+All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in `apps/web/cloudflare.config.ts`, `apps/admin/cloudflare.config.ts` and `apps/backend/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs. Shared server/auth/data code lives in workspace package `@diemtua/core` (`packages/core`). `apps/backend` is the independent Hono REST/OpenAPI 3.1 API (Worker `diemtua-api`, `/v1/*`, `/api/auth/*`, `/docs`, `/openapi.json`) on the same D1; `createAuth` from `@diemtua/core/auth/create` is runtime-neutral and used by both core's env-bound auth and the backend. Web/admin still call their own in-app `/api/auth` + `/api/app` routes (frontend migration to `apps/backend` pending).
 
 - Versions: `drizzle-orm` 0.45.x, `drizzle-kit` 0.31.x, `zod` 4.x, `vitest` 5.x. Do not swap the driver or add a second ORM.
 - DB client: `packages/core/src/db/index.ts` — `drizzle(env.DB, { schema })`, importing `env` from `cloudflare:workers`. Server-only; never import it from client code.
@@ -182,7 +183,7 @@ All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a5
   - Local admin smoke (dev server on :3001): admin sign-in returns admin state; moderate contribution and set verification; anonymous GET state works without secrets, admin mutations return 401; parent account signs in but sees forbidden screen and gets 403 on admin actions.
   - Live smoke after deploy: `GET https://diemtua-web.diemtua.workers.dev/api/app/state` and `GET https://diemtua-admin.diemtua.workers.dev/api/app/state`; production sign-up on web sets `__Secure-better-auth.session_token`; admin sign-in on admin Worker sets its own session cookie; delete smoke-test users afterwards.
 - No login required to view map, read knowledge, read reviews, or report incorrect info (see `apps/web/AGENTS.md`).
-- Known remaining work: no UI/endpoint yet to moderate pending reviews into `published` (existing parity — new reviews stay pending and are visible only to their author until that is added); business data previously in browser `localStorage` is not migrated per-user.
+- Known remaining work: no UI/endpoint yet to moderate pending reviews into `published` in web/admin legacy API (they stay pending and are visible only to their author; `apps/backend` admin API `POST /v1/admin/reviews/{id}/approve` can publish them); web/admin and auth are not yet migrated to `apps/backend` (which has no `packages/api-client` yet); business data previously in browser `localStorage` is not migrated per-user; backend claims/audit-logs/provider-replies/R2 not built.
 
 ### Project skills
 
@@ -197,6 +198,7 @@ All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a5
 
 - `apps/web/AGENTS.md` — web app: product rules, design system, layout, trust/safety, routes and current implementation status (includes `apps/web/README.md` as the design doc)
 - `apps/admin/AGENTS.md` — admin app: separate TanStack Start Worker (`diemtua-admin`) for moderation, verification and reports
+- `apps/backend/AGENTS.md` — Hono OpenAPI backend (Worker `diemtua-api` + Node/SQLite self-host): routes, auth, runtime neutrality, Docker Compose
 - `packages/AGENTS.md` — shared workspace packages (design tokens, UI, core)
 - `packages/core/AGENTS.md` — shared Drizzle schema/validation, Better Auth, app API state/actions, static locations; links child docs
 - `packages/core/src/db/AGENTS.md` — Drizzle schema, validation, migration rules and D1 setup

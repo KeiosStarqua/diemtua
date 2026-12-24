@@ -6,6 +6,7 @@
   "description": "Shared D1 schema, validation, Better Auth config, server actions and static data for DiemTua apps",
   "exports": {
     "./auth": "./src/lib/auth.ts",
+    "./auth/create": "./src/lib/auth-factory.ts",
     "./auth-client": "./src/lib/auth-client.ts",
     "./db": "./src/db/index.ts",
     "./db/schema": "./src/db/schema/index.ts",
