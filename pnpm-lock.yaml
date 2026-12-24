@@ -170,8 +170,13 @@ importers:
         specifier: ^2.11.17
         version: 2.11.17
 
+  packages/design-tokens: {}
+
   web:
     dependencies:
+      '@diemtua/design-tokens':
+        specifier: workspace:*
+        version: link:../packages/design-tokens
       '@tailwindcss/vite':
         specifier: ^4.1.18
         version: 4.3.5(vite@8.4.5(@types/node@22.20.8)(jiti@2.7.0))
