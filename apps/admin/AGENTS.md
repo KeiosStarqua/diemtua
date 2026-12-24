@@ -6,9 +6,17 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 
 ## Ownership
 
-- `src/routes/index.tsx` — admin sign-in (email/password only, no signup UI), forbidden screen for non-admin accounts, and admin dashboard (content moderation, location verification, reports table, user role management)
+- `src/routes/_admin.tsx` — pathless layout: loads app state, gates admin sign-in (email/password only, no signup UI) and forbidden screen for non-admin accounts, renders header/nav/logout/feedback and provides `useAdmin()` context
+- `src/routes/_admin.index.tsx` — overview page (`/`) with counts and links to each admin section
+- `src/routes/_admin.moderation.tsx` — `/moderation` content moderation queue
+- `src/routes/_admin.verification.tsx` — `/verification` location verification statuses
+- `src/routes/_admin.reports.tsx` — `/reports` community reports table
+- `src/routes/_admin.users.tsx` — `/users` user role management
+- `src/routes/_admin.account.tsx` — `/account` self-service change password (`authClient.changePassword` with `revokeOtherSessions: true`)
 - `src/routes/api/auth/$.ts` — Better Auth handler from `@diemtua/core/auth` (admin Worker's own host-scoped session cookie)
 - `src/routes/api/app/$.ts` — shared app API handler from `@diemtua/core/server/app`
+- `src/lib/admin-context.tsx` — `AdminContext`/`useAdmin` shared by authenticated pages
+- `src/lib/ui.tsx` — shared admin button/input classes, feedback banner, status badge and `Panel` layout
 - `src/lib/api.ts` — fetch client for `/api/app/state`, `contributions/moderate`, `verifications`, `users/role`
 - `src/styles.css` — admin-only Tailwind v4 entry mapping `@diemtua/design-tokens` tokens; Phosphor icons (`@phosphor-icons/react`)
 - `cloudflare.config.ts` — Worker `diemtua-admin` bound to DiemTua account, D1 `diemtua-db`, and its own `BETTER_AUTH_URL` (`http://localhost:3001` dev / `https://admin.diemtua.taquangkhoi.com` prod; `TRUSTED_ORIGINS` also allows the `diemtua-admin.diemtua.workers.dev` alias)
@@ -20,6 +28,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - Do not add signup UI; admin accounts can also be promoted by explicit SQL (see root `AGENTS.md`).
 - Vietnamese copy, WCAG 2.2 AA, 44px touch targets, Phosphor icons only, Warm Minimalism tokens from `@diemtua/design-tokens`; UI must not rely on color alone.
 - Every mutation validates server-side through shared Zod schemas; no DB credentials or service logic in components.
+- Admin routes live under the `_admin` pathless layout (`/`, `/moderation`, `/verification`, `/reports`, `/users`, `/account`); authenticated pages use `useAdmin()` from `src/lib/admin-context.tsx` for state/refresh/feedback. Add new features as child routes under `_admin`, not in the layout.
 - Run `pnpm generate-routes` after adding/renaming routes. `#/*` import alias maps to `src/*`; shared code comes from `@diemtua/core/*`.
 - Deploy with `cd apps/admin && pnpm deploy` or root `just deploy-admin`; verify `https://admin.diemtua.taquangkhoi.com` (custom domain via `hosting/diemtua-domain-proxy`; `https://diemtua-admin.diemtua.workers.dev` still works).
 
@@ -32,7 +41,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 ## Verification
 
 - `cd apps/admin && pnpm typecheck && pnpm build`
-- Local smoke: admin sign-in returns admin state; moderate a contribution; change location verification; promote/demote another user and confirm self-demotion returns 400; parent account sees forbidden screen and admin API returns 403; anonymous admin mutation returns 401.
+- Local smoke: routes `/`, `/moderation`, `/verification`, `/reports`, `/users`, `/account` return 200; admin sign-in returns admin state; moderate a contribution; change location verification; change own password (wrong current password rejected, old password stops signing in, new works, other sessions revoked); promote/demote another user and confirm self-demotion returns 400; parent account sees forbidden screen and admin API returns 403; anonymous admin mutation returns 401.
 
 ## Child DOX Index
 
