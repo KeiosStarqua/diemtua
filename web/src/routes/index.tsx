@@ -1,86 +1,477 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useMemo, useState } from 'react'
+import {
+  Check,
+  Crosshair,
+  List,
+  MapPin,
+  Search,
+  X,
+} from 'lucide-react'
+import LocationCard from '../components/LocationCard'
+import SupportMap from '../components/SupportMap'
+import {
+  CATEGORIES,
+  CATEGORY_ORDER,
+  type Category,
+} from '../lib/categories'
+import {
+  DEFAULT_CENTER,
+  haversineKm,
+  inBounds,
+  type Bounds,
+  type LatLng,
+} from '../lib/geo'
+import { LOCATIONS } from '../data/locations'
+import { CategoryIcon } from '../components/ui'
 
-export const Route = createFileRoute('/')({ component: App })
+export const Route = createFileRoute('/')({
+  component: Home,
+})
 
-function App() {
-  return (
-    <main className="page-wrap px-4 pt-14 pb-8">
-      <section className="island-shell rise-in relative overflow-hidden rounded-[2rem] px-6 py-10 sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -top-24 -left-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(79,184,178,0.32),transparent_66%)]" />
-        <div className="pointer-events-none absolute -right-20 -bottom-20 h-56 w-56 rounded-full bg-[radial-gradient(circle,rgba(47,106,74,0.18),transparent_66%)]" />
-        <p className="island-kicker mb-3">TanStack Start Base Template</p>
-        <h1 className="display-title mb-5 max-w-3xl text-4xl leading-[1.02] font-bold tracking-tight text-sea-ink sm:text-6xl">
-          Start simple, ship quickly.
-        </h1>
-        <p className="mb-8 max-w-2xl text-base text-sea-ink-soft sm:text-lg">
-          This base starter intentionally keeps things light: two routes, clean
-          structure, and the essentials you need to build from scratch.
-        </p>
-        <div className="flex flex-wrap gap-3">
-          <a
-            href="/about"
-            className="rounded-full border border-[rgba(50,143,151,0.3)] bg-[rgba(79,184,178,0.14)] px-5 py-2.5 text-sm font-semibold text-lagoon-deep no-underline transition hover:-translate-y-0.5 hover:bg-[rgba(79,184,178,0.24)]"
-          >
-            About This Starter
-          </a>
-          <a
-            href="https://tanstack.com/router"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="rounded-full border border-[rgba(23,58,64,0.2)] bg-white/50 px-5 py-2.5 text-sm font-semibold text-sea-ink no-underline transition hover:-translate-y-0.5 hover:border-[rgba(23,58,64,0.35)]"
-          >
-            Router Guide
-          </a>
+type DistanceFilter = 'all' | '3' | '5' | '10'
+type AgeFilter = 'all' | '0-6' | '6-12' | '12-18'
+
+const AGE_RANGES: Record<Exclude<AgeFilter, 'all'>, [number, number]> = {
+  '0-6': [0, 6],
+  '6-12': [6, 12],
+  '12-18': [12, 18],
+}
+
+function Home() {
+  const [query, setQuery] = useState('')
+  const [activeCategories, setActiveCategories] = useState<Category[]>([])
+  const [maxDistance, setMaxDistance] = useState<DistanceFilter>('all')
+  const [ageFilter, setAgeFilter] = useState<AgeFilter>('all')
+  const [bounds, setBounds] = useState<Bounds | null>(null)
+  const [syncBounds, setSyncBounds] = useState(true)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [userPos, setUserPos] = useState<LatLng | null>(null)
+  const [locating, setLocating] = useState(false)
+  const [geoMessage, setGeoMessage] = useState('')
+  const [mobileView, setMobileView] = useState<'map' | 'list'>('map')
+
+  const origin = userPos ?? DEFAULT_CENTER
+
+  const distanceFor = (loc: { lat: number; lng: number }) =>
+    haversineKm(origin, { lat: loc.lat, lng: loc.lng })
+
+  const filtered = useMemo(() => {
+    const keyword = query.trim().toLowerCase()
+    return LOCATIONS.filter((loc) => {
+      if (keyword) {
+        const haystack = [
+          loc.name,
+          loc.address,
+          loc.district,
+          ...loc.services,
+          ...loc.supportNeeds,
+          ...loc.categories.map((category) => CATEGORIES[category].label),
+        ]
+          .join(' ')
+          .toLowerCase()
+        if (!haystack.includes(keyword)) return false
+      }
+      if (
+        activeCategories.length > 0 &&
+        !activeCategories.some((category) => loc.categories.includes(category))
+      ) {
+        return false
+      }
+      if (ageFilter !== 'all') {
+        const [min, max] = AGE_RANGES[ageFilter]
+        if (loc.ageMax < min || loc.ageMin > max) return false
+      }
+      if (maxDistance !== 'all') {
+        if (distanceFor(loc) > Number(maxDistance)) return false
+      }
+      if (syncBounds && bounds && !inBounds(loc, bounds)) {
+        return false
+      }
+      return true
+    }).sort((a, b) => distanceFor(a) - distanceFor(b))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [query, activeCategories, ageFilter, maxDistance, bounds, syncBounds, userPos])
+
+  function toggleCategory(category: Category) {
+    setActiveCategories((prev) =>
+      prev.includes(category)
+        ? prev.filter((item) => item !== category)
+        : [...prev, category],
+    )
+  }
+
+  function handleNearMe() {
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      setGeoMessage('Trình duyệt này không hỗ trợ định vị. Bạn có thể tìm theo quận ở ô tìm kiếm.')
+      return
+    }
+    setLocating(true)
+    setGeoMessage('')
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setUserPos({
+          lat: position.coords.latitude,
+          lng: position.coords.longitude,
+        })
+        setLocating(false)
+      },
+      () => {
+        setLocating(false)
+        setGeoMessage(
+          'Không lấy được vị trí hiện tại. Bạn vẫn có thể tìm theo tên cơ sở, dịch vụ hoặc khu vực.',
+        )
+      },
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 },
+    )
+  }
+
+  function handleSelect(id: string) {
+    setSelectedId(id)
+    setMobileView('map')
+  }
+
+  function resetFilters() {
+    setQuery('')
+    setActiveCategories([])
+    setMaxDistance('all')
+    setAgeFilter('all')
+    setSyncBounds(false)
+  }
+
+  const activeFilterCount =
+    activeCategories.length +
+    (maxDistance !== 'all' ? 1 : 0) +
+    (ageFilter !== 'all' ? 1 : 0)
+
+  const sheetLocation =
+    filtered.find((loc) => loc.id === selectedId) ?? filtered[0] ?? null
+
+  const searchInput = (id: string, className = '') => (
+    <div className={`relative ${className}`}>
+      <label htmlFor={id} className="sr-only">
+        Tìm theo tên cơ sở, dịch vụ hoặc khu vực
+      </label>
+      <Search
+        size={18}
+        aria-hidden
+        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
+      />
+      <input
+        id={id}
+        type="search"
+        value={query}
+        onChange={(event) => setQuery(event.target.value)}
+        placeholder="Tên cơ sở, dịch vụ, khu vực…"
+        className="input pr-10 pl-10"
+      />
+      {query && (
+        <button
+          type="button"
+          aria-label="Xóa từ khóa tìm kiếm"
+          onClick={() => setQuery('')}
+          className="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-primary-soft"
+        >
+          <X size={16} aria-hidden />
+        </button>
+      )}
+    </div>
+  )
+
+  const filterPanel = (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 text-sm font-medium text-ink">Loại hình hỗ trợ</p>
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc theo loại hình">
+          {CATEGORY_ORDER.map((category) => {
+            const active = activeCategories.includes(category)
+            return (
+              <button
+                key={category}
+                type="button"
+                className="chip"
+                aria-pressed={active}
+                onClick={() => toggleCategory(category)}
+              >
+                <CategoryIcon category={category} size={14} />
+                {CATEGORIES[category].short}
+                {active && <Check size={14} aria-hidden />}
+              </button>
+            )
+          })}
         </div>
-      </section>
+      </div>
 
-      <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {[
-          [
-            'Type-Safe Routing',
-            'Routes and links stay in sync across every page.',
-          ],
-          [
-            'Server Functions',
-            'Call server code from your UI without creating API boilerplate.',
-          ],
-          [
-            'Streaming by Default',
-            'Ship progressively rendered responses for faster experiences.',
-          ],
-          [
-            'Tailwind Native',
-            'Design quickly with utility-first styling and reusable tokens.',
-          ],
-        ].map(([title, desc], index) => (
-          <article
-            key={title}
-            className="island-shell feature-card rise-in rounded-2xl p-5"
-            style={{ animationDelay: `${index * 90 + 80}ms` }}
+      <div className="grid grid-cols-2 gap-3">
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-ink">Khoảng cách</span>
+          <select
+            className="select"
+            value={maxDistance}
+            onChange={(event) => setMaxDistance(event.target.value as DistanceFilter)}
           >
-            <h2 className="mb-2 text-base font-semibold text-sea-ink">
-              {title}
-            </h2>
-            <p className="m-0 text-sm text-sea-ink-soft">{desc}</p>
-          </article>
-        ))}
-      </section>
+            <option value="all">Tất cả</option>
+            <option value="3">Trong 3 km</option>
+            <option value="5">Trong 5 km</option>
+            <option value="10">Trong 10 km</option>
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-ink">Độ tuổi hỗ trợ</span>
+          <select
+            className="select"
+            value={ageFilter}
+            onChange={(event) => setAgeFilter(event.target.value as AgeFilter)}
+          >
+            <option value="all">Tất cả độ tuổi</option>
+            <option value="0-6">0 – 6 tuổi</option>
+            <option value="6-12">6 – 12 tuổi</option>
+            <option value="12-18">12 – 18 tuổi</option>
+          </select>
+        </label>
+      </div>
 
-      <section className="island-shell mt-8 rounded-2xl p-6">
-        <p className="island-kicker mb-2">Quick Start</p>
-        <ul className="m-0 list-disc space-y-2 pl-5 text-sm text-sea-ink-soft">
-          <li>
-            Edit <code>src/routes/index.tsx</code> to customize the home page.
+      <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-soft">
+        <input
+          type="checkbox"
+          checked={syncBounds}
+          onChange={(event) => setSyncBounds(event.target.checked)}
+          className="mt-1 h-4 w-4 accent-primary"
+        />
+        Chỉ hiện cơ sở trong vùng bản đồ đang xem
+      </label>
+    </div>
+  )
+
+  const legend = (
+    <div className="card hidden max-w-xs p-3 text-xs shadow-sm md:block">
+      <p className="mb-2 font-semibold text-ink">Chú giải loại hình</p>
+      <ul className="m-0 list-none space-y-1.5 p-0">
+        {CATEGORY_ORDER.map((category) => (
+          <li key={category} className="flex items-center gap-2 text-ink-soft">
+            <span
+              className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
+              style={{ backgroundColor: CATEGORIES[category].color }}
+              aria-hidden
+            >
+              {CATEGORIES[category].glyph}
+            </span>
+            {CATEGORIES[category].label}
           </li>
-          <li>
-            Update <code>src/components/Header.tsx</code> and{' '}
-            <code>src/components/Footer.tsx</code> for brand links.
-          </li>
-          <li>
-            Add routes in <code>src/routes</code> and tweak visual tokens in{' '}
-            <code>src/styles.css</code>.
-          </li>
-        </ul>
+        ))}
+      </ul>
+      <p className="mt-2 mb-0 leading-snug">
+        Mỗi điểm có ký hiệu và nhãn chữ; màu chỉ hỗ trợ nhận diện.
+      </p>
+    </div>
+  )
+
+  return (
+    <main className="relative flex h-[calc(100dvh-4rem-3.5rem)] flex-col overflow-hidden md:h-[calc(100dvh-4rem)] md:flex-row">
+      <aside
+        aria-label="Tìm kiếm và danh sách cơ sở"
+        className={`absolute inset-0 z-20 flex-col bg-background md:static md:z-auto md:flex md:w-[400px] md:shrink-0 md:border-r md:border-line ${
+          mobileView === 'list' ? 'flex' : 'hidden md:flex'
+        }`}
+      >
+        <div className="border-b border-line p-4">
+          <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
+            <button
+              type="button"
+              className="btn btn-secondary min-h-10 px-3 py-1.5 text-sm"
+              onClick={() => setMobileView('map')}
+            >
+              <MapPin size={16} aria-hidden />
+              Xem bản đồ
+            </button>
+            <span className="text-sm font-medium text-ink-soft">
+              {filtered.length} cơ sở
+            </span>
+          </div>
+          <p className="m-0 text-xs font-semibold tracking-wide text-primary uppercase">
+            Bản đồ hỗ trợ
+          </p>
+          <h1 className="mt-1 mb-2 text-2xl leading-tight font-semibold text-ink">
+            Tìm sự hỗ trợ phù hợp cho con
+          </h1>
+          <p className="mt-0 mb-3 text-sm text-ink-soft">
+            Đơn vị y khoa, lượng giá và giáo dục đặc biệt gần bạn. Không cần đăng nhập để xem.
+          </p>
+
+          {searchInput('search-sidebar', 'mb-2')}
+
+          <button
+            type="button"
+            className="btn btn-secondary mb-3 w-full"
+            onClick={handleNearMe}
+            disabled={locating}
+          >
+            <Crosshair size={18} aria-hidden />
+            {locating ? 'Đang xác định vị trí…' : 'Tìm cơ sở gần tôi'}
+          </button>
+
+          {geoMessage && (
+            <p role="status" className="mt-0 mb-3 text-sm text-warning">
+              {geoMessage}
+            </p>
+          )}
+
+          {filterPanel}
+        </div>
+
+        <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-2.5">
+          <p className="m-0 text-sm font-medium text-ink" role="status" aria-live="polite">
+            {filtered.length} cơ sở phù hợp
+            {userPos ? ' · tính từ vị trí của bạn' : ' · dữ liệu minh họa'}
+          </p>
+          {(activeFilterCount > 0 || query) && (
+            <button
+              type="button"
+              className="text-sm font-medium text-primary underline"
+              onClick={resetFilters}
+            >
+              Xóa bộ lọc
+            </button>
+          )}
+        </div>
+
+        <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-4">
+          {filtered.length === 0 ? (
+            <div className="card p-6 text-center">
+              <p className="mt-0 mb-2 font-semibold text-ink">
+                Chưa tìm thấy cơ sở phù hợp trong vùng này
+              </p>
+              <p className="mt-0 mb-4 text-sm text-ink-soft">
+                Thử kéo bản đồ ra xa hơn, bỏ lọc vùng bản đồ hoặc xóa bớt điều kiện.
+              </p>
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={resetFilters}
+              >
+                Mở rộng tìm kiếm
+              </button>
+            </div>
+          ) : (
+            filtered.map((location) => (
+              <LocationCard
+                key={location.id}
+                location={location}
+                distanceKm={distanceFor(location)}
+                selected={location.id === selectedId}
+                onSelect={handleSelect}
+              />
+            ))
+          )}
+          <p className="m-0 px-1 pt-1 text-xs leading-relaxed text-ink-soft">
+            Thông tin cơ sở trong bản demo là dữ liệu minh họa. “Đã xác minh”
+            không phải chứng nhận chất lượng điều trị.
+          </p>
+        </div>
+      </aside>
+
+      <section
+        aria-label="Bản đồ tương tác"
+        className="relative flex-1 overflow-hidden"
+      >
+        <SupportMap
+          locations={filtered}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
+          onBoundsChange={setBounds}
+          userPos={userPos}
+        />
+
+        <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex gap-2 px-3 md:hidden">
+          <div className="pointer-events-auto flex-1 rounded-btn bg-surface/95 p-1 shadow-sm">
+            {searchInput('search-mobile', '[&_input]:border-0 [&_input]:bg-transparent')}
+          </div>
+          <button
+            type="button"
+            onClick={handleNearMe}
+            disabled={locating}
+            aria-label="Tìm cơ sở gần tôi"
+            className="btn btn-secondary pointer-events-auto min-h-11 min-w-11 shrink-0 px-3 shadow-sm"
+          >
+            <Crosshair size={20} aria-hidden />
+          </button>
+        </div>
+
+        {geoMessage && (
+          <p
+            role="status"
+            className="absolute top-16 left-3 right-3 z-10 rounded-btn bg-surface/95 px-3 py-2 text-sm text-warning shadow-sm md:hidden"
+          >
+            {geoMessage}
+          </p>
+        )}
+
+        <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden md:block">
+          <div className="pointer-events-auto">{legend}</div>
+        </div>
+
+        {sheetLocation && (
+          <div className="absolute inset-x-3 bottom-3 z-10 md:hidden">
+            <div className="card max-h-[42dvh] overflow-y-auto p-4 shadow-lg">
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold tracking-wide text-primary uppercase">
+                  {sheetLocation.id === selectedId ? 'Đang chọn' : 'Gần nhất'}
+                </span>
+                <button
+                  type="button"
+                  className="btn btn-ghost min-h-9 px-2 py-1 text-sm"
+                  onClick={() => setMobileView('list')}
+                >
+                  <List size={16} aria-hidden />
+                  Danh sách ({filtered.length})
+                </button>
+              </div>
+              <h2 className="m-0 text-base font-semibold text-ink">
+                {sheetLocation.name}
+              </h2>
+              <p className="mt-1 mb-0 text-sm text-ink-soft">
+                {sheetLocation.categories
+                  .map((category) => CATEGORIES[category].label)
+                  .join(' · ')}
+              </p>
+              <p className="mt-1 mb-3 text-sm text-ink-soft">
+                {sheetLocation.district} · {sheetLocation.ageLabel}
+              </p>
+              <div className="flex gap-2">
+                <Link
+                  to="/locations/$locationId"
+                  params={{ locationId: sheetLocation.id }}
+                  className="btn btn-primary flex-1 text-sm"
+                >
+                  Xem chi tiết
+                </Link>
+                <a
+                  href={`https://www.google.com/maps/dir/?api=1&destination=${sheetLocation.lat},${sheetLocation.lng}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn btn-secondary text-sm"
+                >
+                  Chỉ đường
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!sheetLocation && filtered.length === 0 && (
+          <div className="absolute inset-x-3 bottom-3 z-10 md:hidden">
+            <div className="card p-4 text-center text-sm text-ink-soft shadow-lg">
+              Không có cơ sở trong vùng bản đồ này.{' '}
+              <button
+                type="button"
+                className="font-semibold text-primary underline"
+                onClick={resetFilters}
+              >
+                Mở rộng tìm kiếm
+              </button>
+            </div>
+          </div>
+        )}
       </section>
     </main>
   )
