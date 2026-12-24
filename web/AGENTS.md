@@ -1,11 +1,26 @@
-## Project — Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
+# web
 
-Website is a **location-first** platform for parents of children with ADHD / special needs to find, verify and connect with support providers (medical, assessment, special education). It is **not** a hospital portal or a children's site.
+## Purpose
+
+TanStack Start + React 19 + TypeScript + Tailwind CSS v4 web app for **Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt** — a location-first platform for parents of children with ADHD / special needs (medical, assessment, special education). Deployed as Worker `diemtua-web` (see root `AGENTS.md`).
+
+## Ownership
+
+- `src/routes/` — TanStack file-based routes (`/`, `/knowledge`, `/locations/$locationId`, `/community`, `/account`, `/api/auth/$`)
+- `src/components/` — app components (`Header`, `Footer`, `SupportMap`, `LocationPickerMap`, `LocationCard`, `ui.tsx`) and shadcn/ui primitives under `src/components/ui/`
+- `src/lib/` — auth (`auth.ts`, `auth-client.ts`), demo localStorage store (`store.tsx`), categories, geo, map style
+- `src/data/` — static knowledge articles and locations seed data
+- `src/db/` — Drizzle D1 schema/client
+- `cloudflare.config.ts`, `wrangler` bindings, `migrations/`, `web/README.md` design doc
+
+## Local Contracts
+
+Website is **location-first**, **not** a hospital portal or children's site.
 
 - Language: Vietnamese (UI copy), warm/trustworthy/empathetic tone.
 - Design style: Warm Minimalism; core pillars: Clarity, Trust, Empathy, Accessibility.
 - Target: WCAG 2.2 AA. Never use color alone to distinguish map categories.
-- Map-first (directory-first, content-second) design system; see `web/README.md` and `web/AGENTS.md` for layout, map palette, navigation and content rules.
+- Map-first (directory-first, content-second); see `web/README.md` for layout, map palette, navigation and content rules.
 
 ### Information architecture (3 branches)
 
@@ -17,7 +32,7 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 
 ### Layout rules
 
-- Map-first: desktop = left directory sidebar (380–440px) + interactive map filling remaining space + detail panel (420–480px), 72px global nav, full-viewport height, no hero banner; search by name, service, area; list synced with visible map bounds; "near me" location mode.
+- Map-first: desktop = left directory sidebar (380–440px) + interactive map + detail panel (420–480px), 72px global nav, full-viewport height, no hero banner; search by name, service, area; list synced with visible map bounds; "near me" location mode.
 - Mobile = full-screen map + draggable bottom sheet directory; switch Map View / List View; bottom nav: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
 - Map style: desaturated light basemap so support locations stand out; medical `#356DA6`, assessment `#7957A8`, special education `#28785C`.
 - Max content width 1440px; grid desktop 12 / tablet 8 / mobile 4 columns.
@@ -25,6 +40,8 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 - No login required to view map, read knowledge, read reviews, or report incorrect info.
 
 ### Design tokens (source of truth)
+
+Tokens live in `packages/design-tokens/tokens.css` and `src/styles.css`; `src/styles.css` maps them to shadcn/ui semantic variables in `@theme` and keeps global element styles in `@layer base`.
 
 ```css
 :root {
@@ -80,15 +97,14 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 
 ### Current implementation status
 
-- Scaffold: TanStack Start + React 19 + Tailwind CSS v4 (`web/`), pnpm. Routes implement the map, knowledge, community and account flows.
-- `web/src/styles.css` uses the DiemTua tokens above, exposes shadcn/ui semantic variables in `@theme`, and keeps global element styles in `@layer base` so utilities can override them.
-- UI components: shadcn/ui (Radix primitives, CVA, `cn`) generated under `web/src/components/ui/` and configured in `web/components.json` — `button`, `card`, `badge`, `input`, `textarea`, `label`, `select`, `checkbox`, `radio-group`, `alert`, `toggle`, `separator`. Use these components; legacy `.btn` / `.card` / `.input` / `.select` / `.textarea` / `.chip` CSS has been removed. The separate `packages/ui` package (Base UI) is not yet consumed by `web`.
-- Map: MapLibre GL JS. We use **https://openfreemap.org/** (OpenFreeMap styles, e.g. `https://tiles.openfreemap.org/styles/liberty`) as the vector basemap provider to bring the map to life.
-- Map worker: MapLibre v6 expects `setWorkerUrl()` under bundlers; both maps point to `${BASE_URL}maplibre-gl-worker.mjs`, so keep `web/public/maplibre-gl-worker.mjs` in sync with `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` on upgrades (without it the canvas silently stays blank).
-- Auth & data: Better Auth + Cloudflare D1 (`diemtua-db`) wired server/client/schema; see root `AGENTS.md`. Account UI still uses the demo localStorage store.
+- Scaffold: TanStack Start + React 19 + Tailwind CSS v4, pnpm. Routes implement the map, knowledge, community and account flows.
+- UI components: shadcn/ui (Radix primitives, CVA, `cn`) under `src/components/ui/` — `button`, `card`, `badge`, `input`, `textarea`, `label`, `select`, `checkbox`, `radio-group`, `alert`, `toggle`, `separator`. Use these; legacy `.btn`/`.card`/`.input`/`.select`/`.textarea`/`.chip` CSS is removed. The separate `packages/ui` package (Base UI) is not yet consumed by `web`.
+- Map: MapLibre GL JS with **https://openfreemap.org/** vector basemap (`https://tiles.openfreemap.org/styles/liberty`).
+- Map worker: MapLibre v6 expects `setWorkerUrl()` under bundlers; both maps point to `${BASE_URL}maplibre-gl-worker.mjs`, so keep `public/maplibre-gl-worker.mjs` in sync with `node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs` on upgrades (without it the canvas silently stays blank).
+- Auth & data: Better Auth + Cloudflare D1 (`diemtua-db`) wired server/client/schema; see root `AGENTS.md`. Account UI still uses the demo localStorage store (`src/lib/store.tsx`).
 - Recommended future stack (not yet installed): Storybook, next-intl.
 - Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
-- 2026-12-24: Kiến thức section renamed to **Kiến thức về đa dạng thần kinh**, headline to **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx`: full label at lg+, short "Kiến thức" at md/mobile; `Footer.tsx`; `routes/knowledge/index.tsx`; `routes/knowledge/$slug.tsx` back link). `/knowledge` was redesigned per the Taste skills: `Cách đọc thư viện` legend beside the hero, category counts + result count, mobile horizontal filter strip, newest article featured, whole-card links, sorted by update date, duplicate kind/category labels hidden, `Tác giả:` prefix. Verified via `tsc --noEmit`, `pnpm build`, headless Chromium at 390/768/1024/1440px.
+- Kiến thức section is titled **Kiến thức về đa dạng thần kinh**, headline **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx`: full label at lg+, short "Kiến thức" at md/mobile; `Footer.tsx`; `routes/knowledge/index.tsx`; `routes/knowledge/$slug.tsx` back link). `/knowledge` layout: `Cách đọc thư viện` legend beside the hero, category counts + result count, mobile horizontal filter strip, newest article featured, whole-card links, sorted by update date, duplicate kind/category labels hidden, `Tác giả:` prefix.
 
 <!-- intent-skills:start -->
 ## Skill Loading
@@ -101,3 +117,18 @@ Before editing files for a substantial task:
 - Monorepos: when working across packages, run the skill check from the workspace root and prefer the local skill for the package being changed.
 - Multiple matches: prefer the most specific local skill for the package or concern you are changing; load additional skills only when the task spans multiple packages or concerns.
 <!-- intent-skills:end -->
+
+## Work Guidance
+
+- Follow root `AGENTS.md` architecture principles and UI icon rule (Phosphor); note `lucide-react` is currently imported in existing components — do not add new icon families, migrate to Phosphor when touching components.
+- App uses `#/*` import alias to `src/*` (see `package.json` `imports`).
+
+## Verification
+
+- `cd web && pnpm exec tsc --noEmit` (typecheck)
+- `cd web && pnpm build` (Vite + TanStack route generation)
+- Visual checks per AGENTS design rules when UI changes (headless Chromium at 390/768/1024/1440px); clean up any headless browser you launch.
+
+## Child DOX Index
+
+No child AGENTS.md files; this doc owns everything under `web/`.
