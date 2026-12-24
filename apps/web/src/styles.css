@@ -213,6 +213,33 @@
   font-family: var(--font-sans);
 }
 
+/* Thin, visible scrollbar so long directory lists read as scrollable at every desktop height. */
+.subtle-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(96 115 108 / 0.55) transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: rgb(96 115 108 / 0.55);
+  background-clip: padding-box;
+}
+
+.subtle-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--color-ink-soft);
+  background-clip: padding-box;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

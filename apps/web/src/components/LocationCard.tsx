@@ -185,6 +185,11 @@ export default function LocationCard({
             <span>{formatDistance(distanceKm)}</span>
           </>
         )}
+        <span aria-hidden>·</span>
+        <span>
+          <span className="sr-only">Độ tuổi hỗ trợ: </span>
+          {location.ageLabel}
+        </span>
       </div>
 
       <p className="mt-2 mb-0 text-sm leading-relaxed break-words text-ink-soft">
@@ -196,9 +201,6 @@ export default function LocationCard({
           <span className="sr-only">Giờ làm việc: </span>
           {location.hours}
         </span>
-      </p>
-      <p className="mt-1 mb-0 text-sm text-ink-soft">
-        Độ tuổi hỗ trợ: {location.ageLabel}
       </p>
 
       <ul

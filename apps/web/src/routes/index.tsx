@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  ChevronDown,
   Crosshair,
   List,
   LoaderCircle,
@@ -95,7 +96,9 @@ function Home() {
   const [geoMessage, setGeoMessage] = useState('')
   const [mobileView, setMobileView] = useState<'map' | 'list'>('map')
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const [desktopFiltersOpen, setDesktopFiltersOpen] = useState(false)
   const viewSwitchRef = useRef<HTMLDivElement>(null)
+  const listRef = useRef<HTMLDivElement>(null)
 
   const origin = userPos ?? DEFAULT_CENTER
 
@@ -212,14 +215,22 @@ function Home() {
     setActiveCategories([])
     setMaxDistance('all')
     setAgeFilter('all')
-    setSyncBounds(false)
+    setSyncBounds(true)
     setSelectedId(null)
   }
+
+  const secondaryFilterCount =
+    (maxDistance !== 'all' ? 1 : 0) +
+    (ageFilter !== 'all' ? 1 : 0) +
+    (syncBounds ? 0 : 1)
 
   const activeFilterCount =
     activeCategories.length +
     (maxDistance !== 'all' ? 1 : 0) +
     (ageFilter !== 'all' ? 1 : 0)
+
+  const hasActiveFilters =
+    activeFilterCount > 0 || query.trim() !== '' || !syncBounds
 
   const activeFilters: FilterChip[] = [
     ...activeCategories.map((category) => ({
@@ -249,10 +260,20 @@ function Home() {
           },
         ]
       : []),
-    ...(syncBounds
-      ? [{ id: 'bounds', label: 'Trong vùng bản đồ' }]
-      : []),
   ]
+
+  useEffect(() => {
+    if (!selectedId) return
+    const container = listRef.current
+    if (!container || container.offsetParent === null) return
+    const node = document.getElementById(`location-card-${selectedId}`)
+    if (!node) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    node.scrollIntoView({
+      block: 'nearest',
+      behavior: reduce ? 'auto' : 'smooth',
+    })
+  }, [selectedId])
 
   function removeFilter(id: string) {
     if (id.startsWith('category:')) {
@@ -262,8 +283,6 @@ function Home() {
       setAgeFilter('all')
     } else if (id === 'distance') {
       setMaxDistance('all')
-    } else if (id === 'bounds') {
-      setSyncBounds(false)
     }
   }
 
@@ -289,7 +308,7 @@ function Home() {
 
   const mapControlItems = [
     nearMeItem,
-    ...(activeFilterCount > 0 || query
+    ...(hasActiveFilters
       ? [
           {
             id: 'reset-filters',
@@ -324,23 +343,21 @@ function Home() {
     </Alert>
   )
 
-  const filterPanel = (prefix: string) => (
-    <div className="space-y-4">
-      <div>
-        <p id={`${prefix}-category-label`} className="mb-2 text-sm font-medium text-ink">
-          Loại hình hỗ trợ
-        </p>
-        <ChipGroup
-          label="Loại hình hỗ trợ"
-          multiple
-          options={CATEGORY_OPTIONS}
-          value={activeCategories}
-          onValueChange={(value) =>
-            setActiveCategories(value as Category[])
-          }
-        />
-      </div>
+  const categoryFilter = () => (
+    <div>
+      <p className="mb-2 text-sm font-medium text-ink">Loại hình hỗ trợ</p>
+      <ChipGroup
+        label="Loại hình hỗ trợ"
+        multiple
+        options={CATEGORY_OPTIONS}
+        value={activeCategories}
+        onValueChange={(value) => setActiveCategories(value as Category[])}
+      />
+    </div>
+  )
 
+  const secondaryFilterControls = (prefix: string) => (
+    <div className="space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <MorphSelect
           label="Khoảng cách"
@@ -378,23 +395,28 @@ function Home() {
   )
 
   const legend = (
-    <Card className="hidden max-w-xs p-3 text-sm shadow-sm md:block">
-      <p className="m-0 mb-2 font-semibold text-ink">Chú giải loại hình</p>
-      <ul className="m-0 list-none space-y-1.5 p-0">
-        {CATEGORY_ORDER.map((category) => (
-          <li key={category} className="flex items-center gap-2 text-ink">
-            <span
-              className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
-              style={{ backgroundColor: CATEGORIES[category].color }}
-              aria-hidden
+    <Card className="hidden max-w-[min(34rem,calc(100vw-5rem))] p-3 text-sm shadow-sm md:block">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="m-0 text-sm font-semibold text-ink">Chú giải</p>
+        <ul className="m-0 flex list-none flex-wrap items-center gap-x-4 gap-y-1.5 p-0">
+          {CATEGORY_ORDER.map((category) => (
+            <li
+              key={category}
+              className="flex items-center gap-2 whitespace-nowrap text-ink"
             >
-              {CATEGORIES[category].glyph}
-            </span>
-            {CATEGORIES[category].label}
-          </li>
-        ))}
-      </ul>
-      <p className="mt-2 mb-0 text-ink-soft leading-snug">
+              <span
+                className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-sm font-bold text-white"
+                style={{ backgroundColor: CATEGORIES[category].color }}
+                aria-hidden
+              >
+                {CATEGORIES[category].glyph}
+              </span>
+              {CATEGORIES[category].label}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-1.5 mb-0 text-xs leading-snug text-ink-soft">
         Mỗi điểm có ký hiệu và nhãn chữ; màu chỉ hỗ trợ nhận diện.
       </p>
     </Card>
@@ -404,11 +426,11 @@ function Home() {
     <main className="relative flex h-[calc(100dvh-var(--layout-nav-height)-3.5rem)] flex-col overflow-hidden md:h-[calc(100dvh-var(--layout-nav-height))] md:flex-row">
       <aside
         aria-label="Tìm kiếm và danh sách cơ sở"
-        className={`absolute inset-0 z-20 flex-col overflow-y-auto bg-background md:static md:z-auto md:flex md:w-[400px] md:shrink-0 md:overflow-hidden md:border-r md:border-line ${
+        className={`subtle-scrollbar absolute inset-0 z-20 flex-col overflow-y-auto bg-background md:static md:z-auto md:flex md:w-[400px] md:shrink-0 md:overflow-hidden md:border-r md:border-line ${
           mobileView === 'list' ? 'flex' : 'hidden md:flex'
         }`}
       >
-        <div className="shrink-0 border-b border-line p-4">
+        <div className="shrink-0 border-b border-line px-4 pt-4 pb-3">
           <div ref={viewSwitchRef} className="mb-3 md:hidden">
             <SegmentedControl
               options={MOBILE_VIEW_OPTIONS}
@@ -421,14 +443,14 @@ function Home() {
               fullWidth
             />
           </div>
-          <h1 className="m-0 text-2xl leading-tight font-semibold tracking-tight text-balance text-ink">
+          <h1 className="m-0 text-xl leading-snug font-semibold tracking-tight text-balance text-ink">
             Tìm sự hỗ trợ phù hợp cho con
           </h1>
-          <p className="mt-1.5 mb-3 text-sm leading-relaxed text-ink-soft">
+          <p className="mt-1 mb-0 text-sm leading-relaxed text-ink-soft">
             Đơn vị y khoa, lượng giá và giáo dục đặc biệt gần bạn. Không cần đăng nhập để xem.
           </p>
 
-          <div className="mt-1">{searchInput('search-sidebar')}</div>
+          <div className="mt-3 [&_label]:sr-only">{searchInput('search-sidebar')}</div>
 
           <div className="mt-2 flex items-stretch gap-2">
             <Tooltip content="Dùng vị trí hiện tại để tính khoảng cách và sắp xếp gần nhất">
@@ -465,25 +487,65 @@ function Home() {
               >
                 <SlidersHorizontal aria-hidden />
                 Bộ lọc
-                {activeFilterCount > 0 && (
+                {activeFilterCount + (syncBounds ? 0 : 1) > 0 && (
                   <span className="rounded-full bg-primary-soft px-1.5 text-xs font-semibold text-primary-hover">
-                    {activeFilterCount}
+                    {activeFilterCount + (syncBounds ? 0 : 1)}
                   </span>
                 )}
               </Button>
             </Tooltip>
+            <Tooltip content="Lọc theo khoảng cách, độ tuổi và vùng bản đồ">
+              <Button
+                type="button"
+                variant="outline"
+                className={`hidden shrink-0 md:inline-flex ${
+                  desktopFiltersOpen || secondaryFilterCount > 0
+                    ? 'border-primary/40 bg-primary-soft text-ink'
+                    : ''
+                }`}
+                aria-expanded={desktopFiltersOpen}
+                aria-controls={
+                  desktopFiltersOpen ? 'desktop-filter-panel' : undefined
+                }
+                onClick={() => setDesktopFiltersOpen((open) => !open)}
+              >
+                <SlidersHorizontal aria-hidden />
+                Bộ lọc
+                {secondaryFilterCount > 0 && (
+                  <span className="rounded-full bg-surface px-1.5 text-xs font-semibold text-primary-hover">
+                    {secondaryFilterCount}
+                  </span>
+                )}
+                <ChevronDown
+                  size={16}
+                  aria-hidden
+                  className={`transition-transform duration-150 motion-reduce:transition-none ${
+                    desktopFiltersOpen ? 'rotate-180' : ''
+                  }`}
+                />
+              </Button>
+            </Tooltip>
           </div>
+
+          <div className="mt-3 hidden md:block">
+            {categoryFilter()}
+          </div>
+
+          {desktopFiltersOpen && (
+            <div
+              id="desktop-filter-panel"
+              className="mt-3 rounded-card border border-line bg-surface p-3"
+            >
+              {secondaryFilterControls('desktop')}
+            </div>
+          )}
 
           {geoMessage && geoAlert('mt-3')}
-
-          <div className="mt-4 hidden md:block">
-            {filterPanel('desktop')}
-          </div>
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-b border-line px-4 py-2.5">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line px-4 py-2">
           <p
-            className="m-0 min-w-0 flex-1 basis-48 text-sm font-medium text-ink"
+            className="m-0 min-w-0 flex-1 text-sm font-medium text-ink"
             role="status"
             aria-live="polite"
             aria-atomic="true"
@@ -497,20 +559,12 @@ function Home() {
             </span>
             {userPos ? ' · tính từ vị trí của bạn' : ' · dữ liệu minh họa'}
           </p>
-          {(activeFilterCount > 0 || query) && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              className="min-h-11 shrink-0 px-2.5 text-sm font-semibold"
-              onClick={resetFilters}
-            >
-              Xóa bộ lọc
-            </Button>
-          )}
         </div>
 
-        <div className="space-y-3 p-4 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain">
+        <div
+          ref={listRef}
+          className="subtle-scrollbar min-h-0 space-y-3 p-4 pt-3 md:flex-1 md:overflow-y-auto md:overscroll-contain md:[scrollbar-gutter:stable]"
+        >
           {activeFilters.length > 0 && (
             <FilterToolbar
               filters={activeFilters}
@@ -534,13 +588,14 @@ function Home() {
             />
           ) : (
             filtered.map((location) => (
-              <LocationCard
-                key={location.id}
-                location={location}
-                distanceKm={distanceFor(location)}
-                selected={location.id === selectedId}
-                onSelect={handleSelect}
-              />
+              <div key={location.id} id={`location-card-${location.id}`}>
+                <LocationCard
+                  location={location}
+                  distanceKm={distanceFor(location)}
+                  selected={location.id === selectedId}
+                  onSelect={handleSelect}
+                />
+              </div>
             ))
           )}
           <p className="m-0 px-1 pt-1 text-sm leading-relaxed text-ink-soft">
@@ -699,16 +754,17 @@ function Home() {
         onOpenChange={setFiltersOpen}
         title="Bộ lọc tìm kiếm"
         description="Chọn loại hình hỗ trợ, khoảng cách và độ tuổi phù hợp với con."
-        detents={[0.92]}
+        detents={[0.64]}
         closeLabel="Đóng bộ lọc"
       >
         <div id="filter-panel" className="space-y-4">
-          {filterPanel('mobile')}
+          {categoryFilter()}
+          {secondaryFilterControls('mobile')}
           <div className="flex flex-col gap-2 pt-1">
             <Button type="button" onClick={() => setFiltersOpen(false)}>
               Xong
             </Button>
-            {(activeFilterCount > 0 || query) && (
+            {hasActiveFilters && (
               <Button
                 type="button"
                 variant="outline"

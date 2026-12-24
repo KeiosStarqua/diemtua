@@ -119,7 +119,7 @@ export default function Header() {
             </span>
             <span className="leading-tight">
               <span className="block text-base font-bold text-ink">Đồng Hành</span>
-              <span className="hidden text-xs font-medium text-ink-soft lg:block">
+              <span className="hidden text-xs font-medium text-ink-soft xl:block">
                 Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
               </span>
             </span>
@@ -153,8 +153,8 @@ export default function Header() {
                     <Icon size={18} className="size-[18px]" aria-hidden />
                     {'shortLabel' in item ? (
                       <>
-                        <span className="lg:hidden">{item.shortLabel}</span>
-                        <span className="hidden lg:inline">{item.label}</span>
+                        <span className="xl:hidden">{item.shortLabel}</span>
+                        <span className="hidden xl:inline">{item.label}</span>
                       </>
                     ) : (
                       item.label
@@ -174,8 +174,8 @@ export default function Header() {
               onClick={() => setPaletteOpen(true)}
             >
               <Search size={18} className="size-[18px]" aria-hidden />
-              <span className="hidden lg:inline">Tìm kiếm</span>
-              <span className="hidden lg:inline-flex">
+              <span className="hidden xl:inline">Tìm kiếm</span>
+              <span className="hidden xl:inline-flex">
                 <Kbd keys="mod+k" size="sm" />
               </span>
             </Button>
@@ -183,7 +183,7 @@ export default function Header() {
               asChild
               variant="ghost"
               size="sm"
-              className="hidden min-h-11 shrink-0 gap-2 px-3 font-medium text-ink-soft hover:text-ink lg:inline-flex"
+              className="hidden min-h-11 shrink-0 gap-2 px-3 font-medium text-ink-soft hover:text-ink xl:inline-flex"
             >
               <Link
                 to="/account"
