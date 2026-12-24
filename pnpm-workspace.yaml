@@ -1,6 +1,7 @@
 allowBuilds:
   esbuild: true
   lightningcss: true
+  workerd: true
 minimumReleaseAgeExclude:
   - '@tanstack/history@1.162.6'
   - '@tanstack/react-router-devtools@1.167.7'
@@ -20,6 +21,7 @@ minimumReleaseAgeExclude:
   - '@tanstack/start-server-core@1.170.1'
   - '@tanstack/start-storage-context@1.167.44'
   - '@tanstack/virtual-file-routes@1.162.1'
+  - cf@1.4.0
 packages:
   - web
   - packages/*
