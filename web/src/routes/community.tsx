@@ -13,6 +13,14 @@ import {
 import type { LatLng } from '../lib/geo'
 import { formatDate } from '../lib/geo'
 import { useApp } from '../lib/store'
+import { Alert, AlertDescription, AlertTitle } from '../components/ui/alert'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import { Textarea } from '../components/ui/textarea'
+import { Toggle } from '../components/ui/toggle'
 
 export const Route = createFileRoute('/community')({
   component: Community,
@@ -162,7 +170,11 @@ export default function Community() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="card p-5 sm:p-6" aria-labelledby="contribute-heading">
+        <Card
+          role="region"
+          aria-labelledby="contribute-heading"
+          className="p-5 sm:p-6"
+        >
           <h2 id="contribute-heading" className="mt-0 mb-1 text-xl font-semibold text-ink">
             Đề xuất địa điểm mới
           </h2>
@@ -171,67 +183,78 @@ export default function Community() {
           </p>
 
           {submitted ? (
-            <div className="rounded-card border border-success/30 bg-success/10 p-5">
-              <p className="mt-0 mb-2 flex items-center gap-2 font-semibold text-success">
-                <CheckCircle2 size={20} aria-hidden />
-                Đã gửi đề xuất
-              </p>
-              <p className="mt-0 mb-4 text-sm text-ink">
-                Đề xuất cho <strong>{draft.name}</strong> đang chờ quản trị viên kiểm tra. Bạn có
-                thể theo dõi trạng thái trong mục “Đóng góp của tôi” ở trang tài khoản.
-              </p>
-              <button type="button" className="btn btn-secondary text-sm" onClick={resetForm}>
-                Gửi đề xuất khác
-              </button>
-            </div>
+            <Alert
+              role="status"
+              className="border-success/30 bg-success/10 p-4 text-success"
+            >
+              <CheckCircle2 size={20} aria-hidden />
+              <AlertTitle className="font-semibold text-success">Đã gửi đề xuất</AlertTitle>
+              <AlertDescription className="text-ink">
+                <p className="m-0 text-sm text-ink">
+                  Đề xuất cho <strong>{draft.name}</strong> đang chờ quản trị viên kiểm tra. Bạn
+                  có thể theo dõi trạng thái trong mục “Đóng góp của tôi” ở trang tài khoản.
+                </p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-3 text-sm"
+                  onClick={resetForm}
+                >
+                  Gửi đề xuất khác
+                </Button>
+              </AlertDescription>
+            </Alert>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-5">
               <ol className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label="Các bước đề xuất">
                 {STEP_TITLES.map((title, index) => (
-                  <li
-                    key={title}
-                    className={`rounded-full border px-3 py-1.5 text-xs font-medium ${
-                      step === index + 1
-                        ? 'border-primary bg-primary-soft text-primary-hover'
-                        : 'border-line text-ink-soft'
-                    }`}
-                    aria-current={step === index + 1 ? 'step' : undefined}
-                  >
-                    {title}
+                  <li key={title}>
+                    <Badge
+                      variant="outline"
+                      className={
+                        step === index + 1
+                          ? 'border-primary bg-primary-soft px-3 py-1.5 font-medium text-primary-hover'
+                          : 'px-3 py-1.5 font-medium text-ink-soft'
+                      }
+                      aria-current={step === index + 1 ? 'step' : undefined}
+                    >
+                      {title}
+                    </Badge>
                   </li>
                 ))}
               </ol>
 
               {step === 1 && (
                 <div className="space-y-4">
-                  <label htmlFor="contribute-name" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">Tên cơ sở</span>
-                    <input
+                  <div>
+                    <Label htmlFor="contribute-name" className="mb-1.5">
+                      Tên cơ sở
+                    </Label>
+                    <Input
                       id="contribute-name"
-                      className="input"
                       value={draft.name}
                       onChange={(event) =>
                         setDraft((prev) => ({ ...prev, name: event.target.value }))
                       }
                       placeholder="Ví dụ: Trung tâm hỗ trợ phát triển trẻ…"
                     />
-                  </label>
+                  </div>
                   <div>
                     <p className="mb-2 text-sm font-medium text-ink">
                       Loại hình (có thể chọn nhiều)
                     </p>
                     <div className="flex flex-wrap gap-2" role="group" aria-label="Loại hình cơ sở">
                       {CATEGORY_ORDER.map((category) => (
-                        <button
+                        <Toggle
                           key={category}
-                          type="button"
-                          className="chip"
-                          aria-pressed={draft.categories.includes(category)}
-                          onClick={() => toggleCategory(category)}
+                          variant="outline"
+                          pressed={draft.categories.includes(category)}
+                          onPressedChange={() => toggleCategory(category)}
                         >
                           <CategoryIcon category={category} size={14} />
                           {CATEGORIES[category].label}
-                        </button>
+                        </Toggle>
                       ))}
                     </div>
                   </div>
@@ -240,18 +263,19 @@ export default function Community() {
 
               {step === 2 && (
                 <div className="space-y-4">
-                  <label htmlFor="contribute-address" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">Địa chỉ</span>
-                    <input
+                  <div>
+                    <Label htmlFor="contribute-address" className="mb-1.5">
+                      Địa chỉ
+                    </Label>
+                    <Input
                       id="contribute-address"
-                      className="input"
                       value={draft.address}
                       onChange={(event) =>
                         setDraft((prev) => ({ ...prev, address: event.target.value }))
                       }
                       placeholder="Số nhà, đường, phường/quận"
                     />
-                  </label>
+                  </div>
                   <div>
                     <p className="mb-2 text-sm font-medium text-ink">Vị trí trên bản đồ</p>
                     <LocationPickerMap
@@ -264,46 +288,45 @@ export default function Community() {
 
               {step === 3 && (
                 <div className="space-y-4">
-                  <label htmlFor="contribute-phone" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">Số điện thoại liên hệ</span>
-                    <input
+                  <div>
+                    <Label htmlFor="contribute-phone" className="mb-1.5">
+                      Số điện thoại liên hệ
+                    </Label>
+                    <Input
                       id="contribute-phone"
-                      className="input"
                       value={draft.phone}
                       onChange={(event) =>
                         setDraft((prev) => ({ ...prev, phone: event.target.value }))
                       }
                       placeholder="Ví dụ: 028 3xxx xxxx"
                     />
-                  </label>
-                  <label htmlFor="contribute-services" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">
+                  </div>
+                  <div>
+                    <Label htmlFor="contribute-services" className="mb-1.5">
                       Dịch vụ chính (không bắt buộc)
-                    </span>
-                    <input
+                    </Label>
+                    <Input
                       id="contribute-services"
-                      className="input"
                       value={draft.services}
                       onChange={(event) =>
                         setDraft((prev) => ({ ...prev, services: event.target.value }))
                       }
                       placeholder="Ví dụ: Lượng giá, can thiệp hành vi, ngôn ngữ trị liệu"
                     />
-                  </label>
-                  <label htmlFor="contribute-source" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">
+                  </div>
+                  <div>
+                    <Label htmlFor="contribute-source" className="mb-1.5">
                       Nguồn thông tin
-                    </span>
-                    <textarea
+                    </Label>
+                    <Textarea
                       id="contribute-source"
-                      className="textarea"
                       value={draft.source}
                       onChange={(event) =>
                         setDraft((prev) => ({ ...prev, source: event.target.value }))
                       }
                       placeholder="Bạn biết thông tin này từ đâu? Website, điện thoại, đến trực tiếp…"
                     />
-                  </label>
+                  </div>
                 </div>
               )}
 
@@ -348,68 +371,78 @@ export default function Community() {
                     </div>
                   </dl>
 
-                  <p className="m-0 rounded-btn bg-primary-soft p-3 text-xs leading-relaxed text-primary-hover">
-                    Cơ sở mới sẽ hiển thị với trạng thái “{VERIFICATION.unverified.label}” cho đến
-                    khi quản trị viên kiểm tra. “{VERIFICATION.verified.label}” chỉ xác nhận
-                    thông tin danh tính/hoạt động, không phải chứng nhận chất lượng điều trị.
-                  </p>
+                  <Alert
+                    role="note"
+                    className="border-transparent bg-primary-soft px-3 py-2.5 text-primary-hover"
+                  >
+                    <AlertDescription className="text-xs leading-relaxed text-primary-hover">
+                      Cơ sở mới sẽ hiển thị với trạng thái “{VERIFICATION.unverified.label}” cho
+                      đến khi quản trị viên kiểm tra. “{VERIFICATION.verified.label}” chỉ xác nhận
+                      thông tin danh tính/hoạt động, không phải chứng nhận chất lượng điều trị.
+                    </AlertDescription>
+                  </Alert>
 
                   {!user ? (
-                    <div className="rounded-btn border border-line bg-surface p-4 text-sm">
-                      <p className="m-0 mb-3 text-ink">
+                    <Card className="gap-3 rounded-btn border-line bg-surface p-4 text-sm">
+                      <p className="m-0 text-ink">
                         Bạn cần đăng nhập để gửi đề xuất. Khách vẫn có thể xem bản đồ, đọc kiến
                         thức và báo cáo thông tin sai.
                       </p>
-                      <Link to="/account" className="btn btn-primary text-sm">
-                        Đăng nhập tài khoản phụ huynh
-                      </Link>
-                    </div>
+                      <Button asChild className="self-start text-sm">
+                        <Link to="/account" className="no-underline">
+                          Đăng nhập tài khoản phụ huynh
+                        </Link>
+                      </Button>
+                    </Card>
                   ) : (
                     <p className="m-0 text-sm text-ink-soft">
-                      Gửi với tư cách: <strong className="font-medium text-ink">{user.name}</strong>
+                      Gửi với tư cách:{' '}
+                      <strong className="font-medium text-ink">{user.name}</strong>
                     </p>
                   )}
                 </div>
               )}
 
               {error && (
-                <p role="alert" className="m-0 rounded-btn border border-error/30 bg-error/10 p-3 text-sm text-error">
-                  {error}
-                </p>
+                <Alert
+                  className="border-error/30 bg-error/10 px-3 py-2 text-error"
+                >
+                  <AlertDescription className="text-error">{error}</AlertDescription>
+                </Alert>
               )}
 
               <div className="flex flex-wrap gap-2">
                 {step > 1 && (
-                  <button
+                  <Button
                     type="button"
-                    className="btn btn-secondary"
+                    variant="outline"
                     onClick={() => {
                       setError('')
                       setStep((prev) => Math.max(1, prev - 1))
                     }}
                   >
                     Quay lại
-                  </button>
+                  </Button>
                 )}
                 {step < 4 ? (
-                  <button type="button" className="btn btn-primary" onClick={nextStep}>
+                  <Button type="button" onClick={nextStep}>
                     Tiếp tục
-                  </button>
+                  </Button>
                 ) : (
                   user && (
-                    <button type="submit" className="btn btn-primary">
+                    <Button type="submit">
                       <Send size={18} aria-hidden />
                       Gửi đề xuất để kiểm duyệt
-                    </button>
+                    </Button>
                   )
                 )}
               </div>
             </form>
           )}
-        </section>
+        </Card>
 
         <aside className="space-y-6">
-          <section className="card p-5" aria-labelledby="flow-heading">
+          <Card role="region" aria-labelledby="flow-heading" className="p-5">
             <h2
               id="flow-heading"
               className="mt-0 mb-3 flex items-center gap-2 text-lg font-semibold text-ink"
@@ -425,9 +458,9 @@ export default function Community() {
             <p className="mt-3 mb-0 text-xs leading-relaxed text-ink-soft">
               Chỉ quản trị viên mới được kiểm duyệt nội dung và xác minh địa điểm.
             </p>
-          </section>
+          </Card>
 
-          <section className="card p-5" aria-labelledby="recent-heading">
+          <Card role="region" aria-labelledby="recent-heading" className="p-5">
             <h2
               id="recent-heading"
               className="mt-0 mb-3 flex items-center gap-2 text-lg font-semibold text-ink"
@@ -459,7 +492,7 @@ export default function Community() {
                 )
               })}
             </ul>
-          </section>
+          </Card>
         </aside>
       </div>
     </main>

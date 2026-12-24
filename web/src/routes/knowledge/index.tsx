@@ -9,6 +9,10 @@ import {
   type KnowledgeCategory,
 } from '../../data/knowledge'
 import { formatDate } from '../../lib/geo'
+import { Badge } from '../../components/ui/badge'
+import { Button } from '../../components/ui/button'
+import { Card } from '../../components/ui/card'
+import { Toggle } from '../../components/ui/toggle'
 
 export const Route = createFileRoute('/knowledge/')({
   component: KnowledgeIndex,
@@ -48,49 +52,43 @@ function KnowledgeIndex() {
       </header>
 
       <div className="mb-6 flex flex-wrap gap-2" role="group" aria-label="Lọc theo chủ đề">
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={category === 'all'}
-          onClick={() => setCategory('all')}
+        <Toggle
+          variant="outline"
+          pressed={category === 'all'}
+          onPressedChange={() => setCategory('all')}
         >
           Tất cả
-        </button>
+        </Toggle>
         {KNOWLEDGE_CATEGORIES.map((item) => (
-          <button
+          <Toggle
             key={item}
-            type="button"
-            className="chip"
-            aria-pressed={category === item}
-            onClick={() => setCategory(item)}
+            variant="outline"
+            pressed={category === item}
+            onPressedChange={() => setCategory(item)}
           >
             {item}
-          </button>
+          </Toggle>
         ))}
       </div>
 
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
         {(Object.keys(ARTICLE_KINDS) as ArticleKind[]).map((kind) => (
-          <div key={kind} className="card p-4 text-sm">
-            <span
-              className={`mb-2 inline-flex rounded-full border px-2.5 py-1 text-xs font-semibold ${KIND_STYLES[kind]}`}
-            >
+          <Card key={kind} className="p-4 text-sm">
+            <Badge variant="outline" className={`mb-2 ${KIND_STYLES[kind]}`}>
               {ARTICLE_KINDS[kind].label}
-            </span>
+            </Badge>
             <p className="m-0 text-ink-soft">{ARTICLE_KINDS[kind].note}</p>
-          </div>
+          </Card>
         ))}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         {articles.map((article) => (
-          <article key={article.slug} className="card flex flex-col p-5">
+          <Card key={article.slug} role="article" className="p-5">
             <div className="mb-3 flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${KIND_STYLES[article.kind]}`}
-              >
+              <Badge variant="outline" className={KIND_STYLES[article.kind]}>
                 {ARTICLE_KINDS[article.kind].label}
-              </span>
+              </Badge>
               <span className="text-xs font-medium text-ink-soft">{article.category}</span>
             </div>
             <h2 className="m-0 mb-2 text-xl leading-snug font-semibold text-ink">
@@ -127,14 +125,16 @@ function KnowledgeIndex() {
                 </span>
               </p>
             </div>
-            <Link
-              to="/knowledge/$slug"
-              params={{ slug: article.slug }}
-              className="btn btn-secondary self-start text-sm"
-            >
-              Đọc bài viết
-            </Link>
-          </article>
+            <Button asChild variant="outline" className="self-start text-sm">
+              <Link
+                to="/knowledge/$slug"
+                params={{ slug: article.slug }}
+                className="no-underline"
+              >
+                Đọc bài viết
+              </Link>
+            </Button>
+          </Card>
         ))}
       </div>
     </main>

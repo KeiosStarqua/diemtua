@@ -2,6 +2,11 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { ArrowLeft, BookOpen, CalendarDays, Clock, UserRound } from 'lucide-react'
 import { ARTICLE_KINDS, ARTICLES, type ArticleKind } from '../../data/knowledge'
 import { formatDate } from '../../lib/geo'
+import { Alert, AlertDescription } from '../../components/ui/alert'
+import { Badge } from '../../components/ui/badge'
+import { Button } from '../../components/ui/button'
+import { Card } from '../../components/ui/card'
+import { Separator } from '../../components/ui/separator'
 
 export const Route = createFileRoute('/knowledge/$slug')({
   component: ArticleDetail,
@@ -24,9 +29,11 @@ function ArticleDetail() {
         <p className="mb-6 text-ink-soft">
           Bài viết có thể đã được đổi tên hoặc đường dẫn không đúng.
         </p>
-        <Link to="/knowledge" className="btn btn-primary">
-          Quay lại thư viện kiến thức
-        </Link>
+        <Button asChild>
+          <Link to="/knowledge" className="no-underline">
+            Quay lại thư viện kiến thức
+          </Link>
+        </Button>
       </main>
     )
   }
@@ -41,13 +48,11 @@ function ArticleDetail() {
         Thư viện kiến thức ADHD
       </Link>
 
-      <article className="card p-5 sm:p-8">
+      <Card role="article" className="p-5 sm:p-8">
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-semibold ${KIND_STYLES[article.kind]}`}
-          >
+          <Badge variant="outline" className={KIND_STYLES[article.kind]}>
             {ARTICLE_KINDS[article.kind].label}
-          </span>
+          </Badge>
           <span className="text-xs font-medium text-ink-soft">{article.category}</span>
         </div>
 
@@ -56,7 +61,7 @@ function ArticleDetail() {
         </h1>
         <p className="mt-0 mb-4 text-base text-ink-soft">{article.summary}</p>
 
-        <div className="mb-5 rounded-card border border-line bg-background p-4 text-sm">
+        <Card className="mb-5 border-line bg-background p-4 text-sm">
           <p className="m-0 mb-2 flex items-center gap-2 text-ink">
             <UserRound size={16} aria-hidden className="text-primary" />
             <span>
@@ -89,7 +94,7 @@ function ArticleDetail() {
           <p className="m-0 mt-2 text-xs leading-relaxed text-ink-soft">
             {ARTICLE_KINDS[article.kind].note}
           </p>
-        </div>
+        </Card>
 
         <div className="space-y-6">
           {article.sections.map((section) => (
@@ -114,21 +119,29 @@ function ArticleDetail() {
         </div>
 
         {article.references.length > 0 && (
-          <section className="mt-8 border-t border-line pt-5">
-            <h2 className="mt-0 mb-2 text-xl font-semibold text-ink">Nguồn tham khảo</h2>
-            <ol className="m-0 list-decimal space-y-2 pl-5 text-sm text-ink-soft">
-              {article.references.map((reference) => (
-                <li key={reference}>{reference}</li>
-              ))}
-            </ol>
-          </section>
+          <>
+            <Separator className="mt-8" />
+            <section className="pt-5">
+              <h2 className="mt-0 mb-2 text-xl font-semibold text-ink">Nguồn tham khảo</h2>
+              <ol className="m-0 list-decimal space-y-2 pl-5 text-sm text-ink-soft">
+                {article.references.map((reference) => (
+                  <li key={reference}>{reference}</li>
+                ))}
+              </ol>
+            </section>
+          </>
         )}
 
-        <p className="mt-6 mb-0 rounded-card bg-primary-soft p-4 text-sm leading-relaxed text-primary-hover">
-          Nội dung chỉ mang tính giáo dục và định hướng, không thay thế đánh giá
-          hoặc tư vấn cá nhân từ chuyên gia y tế, tâm lý hay giáo dục.
-        </p>
-      </article>
+        <Alert
+          role="note"
+          className="mt-6 border-transparent bg-primary-soft p-4 text-primary-hover"
+        >
+          <AlertDescription className="text-sm leading-relaxed text-primary-hover">
+            Nội dung chỉ mang tính giáo dục và định hướng, không thay thế đánh giá
+            hoặc tư vấn cá nhân từ chuyên gia y tế, tâm lý hay giáo dục.
+          </AlertDescription>
+        </Alert>
+      </Card>
     </main>
   )
 }

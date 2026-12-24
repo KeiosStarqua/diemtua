@@ -15,6 +15,9 @@ import {
   VerificationBadge,
   aggregateRating,
 } from './ui'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
+import { Card } from './ui/card'
 
 type Props = {
   location: Location
@@ -36,8 +39,9 @@ export default function LocationCard({
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`
 
   return (
-    <article
-      className={`card cursor-pointer p-4 transition hover:border-primary ${
+    <Card
+      role="article"
+      className={`cursor-pointer p-4 transition hover:border-primary ${
         selected ? 'border-primary ring-2 ring-primary/25' : ''
       }`}
       onClick={() => onSelect?.(location.id)}
@@ -61,9 +65,11 @@ export default function LocationCard({
             {location.name}
           </Link>
         </h3>
-        <button
+        <Button
           type="button"
-          className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-btn text-ink-soft hover:bg-primary-soft hover:text-primary"
+          variant="ghost"
+          size="icon"
+          className="-mt-1 shrink-0 text-ink-soft hover:text-primary"
           aria-label={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
           aria-pressed={saved}
           title={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
@@ -77,7 +83,7 @@ export default function LocationCard({
           ) : (
             <Bookmark size={20} aria-hidden />
           )}
-        </button>
+        </Button>
       </div>
 
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
@@ -117,16 +123,23 @@ export default function LocationCard({
 
       <ul className="mt-3 flex list-none flex-wrap gap-1.5 p-0">
         {location.services.slice(0, 3).map((service) => (
-          <li
-            key={service}
-            className="rounded-full bg-background px-2.5 py-1 text-xs text-ink-soft"
-          >
-            {service}
+          <li key={service}>
+            <Badge
+              variant="secondary"
+              className="bg-background px-2.5 py-1 text-xs font-normal text-ink-soft"
+            >
+              {service}
+            </Badge>
           </li>
         ))}
         {location.services.length > 3 && (
-          <li className="rounded-full bg-background px-2.5 py-1 text-xs text-ink-soft">
-            +{location.services.length - 3}
+          <li>
+            <Badge
+              variant="secondary"
+              className="bg-background px-2.5 py-1 text-xs font-normal text-ink-soft"
+            >
+              +{location.services.length - 3}
+            </Badge>
           </li>
         )}
       </ul>
@@ -135,24 +148,28 @@ export default function LocationCard({
         className="mt-4 flex flex-wrap gap-2"
         onClick={(event) => event.stopPropagation()}
       >
-        <Link
-          to="/locations/$locationId"
-          params={{ locationId: location.id }}
-          className="btn btn-primary flex-1 basis-32 text-sm"
-        >
-          Xem chi tiết
-        </Link>
-        <a
-          href={directionsUrl}
-          target="_blank"
-          rel="noreferrer"
-          className="btn btn-secondary text-sm"
-          aria-label={`Chỉ đường đến ${location.name}`}
-        >
-          <Navigation size={16} aria-hidden />
-          Chỉ đường
-        </a>
+        <Button asChild className="flex-1 basis-32 text-sm">
+          <Link
+            to="/locations/$locationId"
+            params={{ locationId: location.id }}
+            className="no-underline"
+          >
+            Xem chi tiết
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="text-sm">
+          <a
+            href={directionsUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="no-underline"
+            aria-label={`Chỉ đường đến ${location.name}`}
+          >
+            <Navigation size={16} aria-hidden />
+            Chỉ đường
+          </a>
+        </Button>
       </div>
-    </article>
+    </Card>
   )
 }

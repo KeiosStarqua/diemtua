@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useLocation } from '@tanstack/react-router'
 import {
   Bookmark,
   BookOpen,
@@ -7,6 +7,9 @@ import {
   UserRound,
   Users,
 } from 'lucide-react'
+import { cn } from 'cn'
+import { Badge } from './ui/badge'
+import { Button } from './ui/button'
 import { useApp } from '../lib/store'
 
 const NAV = [
@@ -18,6 +21,10 @@ const NAV = [
 
 export default function Header() {
   const { user, savedIds } = useApp()
+  const { pathname } = useLocation()
+
+  const isActive = (to: string) =>
+    to === '/' ? pathname === '/' : pathname === to || pathname.startsWith(`${to}/`)
 
   return (
     <>
@@ -33,7 +40,7 @@ export default function Header() {
             </span>
             <span className="leading-tight">
               <span className="block text-base font-bold text-ink">Đồng Hành</span>
-              <span className="hidden text-[11px] font-medium text-ink-soft sm:block">
+              <span className="hidden text-[11px] font-medium text-ink-soft lg:block">
                 Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
               </span>
             </span>
@@ -45,45 +52,62 @@ export default function Header() {
           >
             {NAV.slice(0, 3).map((item) => {
               const Icon = item.icon
+              const active = isActive(item.to)
               return (
-                <Link
+                <Button
                   key={item.to}
-                  to={item.to}
-                  className="flex min-h-11 items-center gap-2 rounded-btn px-3 text-sm font-medium text-ink-soft no-underline hover:bg-primary-soft hover:text-ink"
-                  activeProps={{ className: 'bg-primary-soft text-primary-hover font-semibold' }}
-                  activeOptions={{ exact: item.to === '/' }}
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className={cn(
+                    'min-h-11 shrink-0 gap-2 px-3 font-medium',
+                    active
+                      ? 'bg-primary-soft font-semibold text-primary-hover'
+                      : 'text-ink-soft hover:text-ink',
+                  )}
                 >
-                  <Icon size={18} aria-hidden />
-                  {item.label}
-                </Link>
+                  <Link
+                    to={item.to}
+                    aria-current={active ? 'page' : undefined}
+                    className="no-underline"
+                  >
+                    <Icon size={18} aria-hidden />
+                    {item.label}
+                  </Link>
+                </Button>
               )
             })}
           </nav>
 
           <div className="ml-auto flex items-center gap-2">
-            <Link
-              to="/account"
-              className="hidden min-h-11 items-center gap-2 rounded-btn px-3 text-sm font-medium text-ink-soft no-underline hover:bg-primary-soft hover:text-ink sm:flex"
-              aria-label={`Địa điểm đã lưu (${savedIds.length})`}
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="hidden min-h-11 shrink-0 gap-2 px-3 font-medium text-ink-soft hover:text-ink lg:inline-flex"
             >
-              <Bookmark size={18} aria-hidden />
-              <span>Đã lưu</span>
-              {savedIds.length > 0 && (
-                <span className="rounded-full bg-primary-soft px-1.5 text-xs font-semibold text-primary-hover">
-                  {savedIds.length}
+              <Link
+                to="/account"
+                className="no-underline"
+                aria-label={`Địa điểm đã lưu (${savedIds.length})`}
+              >
+                <Bookmark size={18} aria-hidden />
+                <span>Đã lưu</span>
+                {savedIds.length > 0 && (
+                  <Badge variant="secondary" className="px-1.5 py-0 text-xs">
+                    {savedIds.length}
+                  </Badge>
+                )}
+              </Link>
+            </Button>
+            <Button asChild className="px-3 text-sm">
+              <Link to="/account" className="no-underline">
+                <UserRound size={18} aria-hidden />
+                <span className="max-w-32 truncate">
+                  {user ? user.name : 'Đăng nhập'}
                 </span>
-              )}
-            </Link>
-            <Link
-              to="/account"
-              className="btn btn-primary px-3 text-sm"
-              activeProps={{ className: 'bg-primary-hover' }}
-            >
-              <UserRound size={18} aria-hidden />
-              <span className="max-w-32 truncate">
-                {user ? user.name : 'Đăng nhập'}
-              </span>
-            </Link>
+              </Link>
+            </Button>
           </div>
         </div>
       </header>
@@ -94,17 +118,26 @@ export default function Header() {
       >
         {NAV.map((item) => {
           const Icon = item.icon
+          const active = isActive(item.to)
           return (
-            <Link
+            <Button
               key={item.to}
-              to={item.to}
-              className="flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-ink-soft no-underline"
-              activeProps={{ className: 'text-primary font-semibold' }}
-              activeOptions={{ exact: item.to === '/' }}
+              asChild
+              variant="ghost"
+              className={cn(
+                'h-full min-h-14 w-full flex-col gap-0.5 rounded-none px-0 text-[11px] font-medium hover:bg-primary-soft',
+                active ? 'font-semibold text-primary' : 'text-ink-soft hover:text-ink',
+              )}
             >
-              <Icon size={20} aria-hidden />
-              {item.label}
-            </Link>
+              <Link
+                to={item.to}
+                aria-current={active ? 'page' : undefined}
+                className="no-underline"
+              >
+                <Icon size={20} aria-hidden />
+                {item.label}
+              </Link>
+            </Button>
           )
         })}
       </nav>

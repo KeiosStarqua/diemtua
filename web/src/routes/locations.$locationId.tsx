@@ -24,6 +24,20 @@ import {
 import { VERIFICATION } from '../lib/categories'
 import { formatDate } from '../lib/geo'
 import { useApp } from '../lib/store'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import { Badge } from '../components/ui/badge'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Checkbox } from '../components/ui/checkbox'
+import { Label } from '../components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select'
+import { Textarea } from '../components/ui/textarea'
 
 export const Route = createFileRoute('/locations/$locationId')({
   component: LocationDetail,
@@ -49,21 +63,25 @@ function ScoreSelect({
   onChange: (value: number) => void
 }) {
   return (
-    <label htmlFor={id} className="block text-sm">
-      <span className="mb-1 block font-medium text-ink">{label}</span>
-      <select
-        id={id}
-        className="select"
-        value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
-      >
-        {SCORE_OPTIONS.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div>
+      <Label htmlFor={id} className="mb-1.5">
+        {label}
+      </Label>
+      <Select value={String(value)} onValueChange={(next) => onChange(Number(next))}>
+        <SelectTrigger id={id}>
+          <SelectValue>
+            {SCORE_OPTIONS.find((option) => option.value === value)?.label}
+          </SelectValue>
+        </SelectTrigger>
+        <SelectContent>
+          {SCORE_OPTIONS.map((option) => (
+            <SelectItem key={option.value} value={String(option.value)}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
 
@@ -110,9 +128,11 @@ function LocationDetail() {
         <p className="mb-6 text-ink-soft">
           Cơ sở có thể đã được cập nhật hoặc đường dẫn không đúng.
         </p>
-        <Link to="/" className="btn btn-primary">
-          Quay lại bản đồ hỗ trợ
-        </Link>
+        <Button asChild>
+          <Link to="/" className="no-underline">
+            Quay lại bản đồ hỗ trợ
+          </Link>
+        </Button>
       </main>
     )
   }
@@ -184,7 +204,7 @@ function LocationDetail() {
         Quay lại bản đồ hỗ trợ
       </Link>
 
-      <header className="card mb-6 p-5 sm:p-6">
+      <Card className="mb-6 p-5 sm:p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           {location.categories.map((category) => (
             <CategoryBadge key={category} category={category} />
@@ -221,23 +241,28 @@ function LocationDetail() {
         </div>
 
         <div className="mt-5 flex flex-wrap gap-2">
-          <a href={`tel:${location.phone.replace(/\s+/g, '')}`} className="btn btn-primary">
-            <Phone size={18} aria-hidden />
-            Liên hệ cơ sở
-          </a>
-          <a
-            href={directionsUrl}
-            target="_blank"
-            rel="noreferrer"
-            className="btn btn-secondary"
-          >
-            <Navigation size={18} aria-hidden />
-            Chỉ đường
-          </a>
-          <button
+          <Button asChild>
+            <a href={`tel:${location.phone.replace(/\s+/g, '')}`} className="no-underline">
+              <Phone size={18} aria-hidden />
+              Liên hệ cơ sở
+            </a>
+          </Button>
+          <Button asChild variant="outline">
+            <a
+              href={directionsUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="no-underline"
+            >
+              <Navigation size={18} aria-hidden />
+              Chỉ đường
+            </a>
+          </Button>
+          <Button
             type="button"
-            className="btn btn-secondary"
+            variant="outline"
             aria-pressed={saved}
+            className="aria-pressed:bg-primary-soft"
             onClick={() => toggleSaved(location.id)}
           >
             {saved ? (
@@ -246,13 +271,13 @@ function LocationDetail() {
               <Bookmark size={18} aria-hidden />
             )}
             {saved ? 'Đã lưu địa điểm' : 'Lưu địa điểm'}
-          </button>
+          </Button>
         </div>
-      </header>
+      </Card>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="space-y-6">
-          <section className="card p-5 sm:p-6" aria-labelledby="services-heading">
+          <Card role="region" aria-labelledby="services-heading" className="p-5 sm:p-6">
             <h2 id="services-heading" className="mt-0 mb-3 text-xl font-semibold text-ink">
               Dịch vụ hỗ trợ
             </h2>
@@ -264,9 +289,9 @@ function LocationDetail() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
 
-          <section className="card p-5 sm:p-6" aria-labelledby="eligibility-heading">
+          <Card role="region" aria-labelledby="eligibility-heading" className="p-5 sm:p-6">
             <h2 id="eligibility-heading" className="mt-0 mb-3 text-xl font-semibold text-ink">
               Độ tuổi &amp; nhu cầu hỗ trợ
             </h2>
@@ -278,20 +303,22 @@ function LocationDetail() {
             </p>
             <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
               {location.supportNeeds.map((need) => (
-                <li
-                  key={need}
-                  className="rounded-full bg-primary-soft px-3 py-1 text-sm font-medium text-primary-hover"
-                >
-                  {need}
+                <li key={need}>
+                  <Badge
+                    variant="secondary"
+                    className="bg-primary-soft px-3 py-1 text-sm font-medium text-primary-hover"
+                  >
+                    {need}
+                  </Badge>
                 </li>
               ))}
             </ul>
             <p className="mt-3 mb-0 text-xs text-ink-soft">
               Thông tin mang tính tham khảo; cơ sở sẽ trao đổi cụ thể sau khi liên hệ.
             </p>
-          </section>
+          </Card>
 
-          <section className="card p-5 sm:p-6" aria-labelledby="professionals-heading">
+          <Card role="region" aria-labelledby="professionals-heading" className="p-5 sm:p-6">
             <h2
               id="professionals-heading"
               className="mt-0 mb-3 flex items-center gap-2 text-xl font-semibold text-ink"
@@ -308,9 +335,9 @@ function LocationDetail() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Card>
 
-          <section className="card p-5 sm:p-6" aria-labelledby="pricing-heading">
+          <Card role="region" aria-labelledby="pricing-heading" className="p-5 sm:p-6">
             <h2
               id="pricing-heading"
               className="mt-0 mb-3 flex items-center gap-2 text-xl font-semibold text-ink"
@@ -322,9 +349,9 @@ function LocationDetail() {
             <p className="mt-2 mb-0 text-xs text-ink-soft">
               Chi phí có thể thay đổi. Hãy hỏi rõ báo giá và chính sách hoàn hủy trước khi đăng ký.
             </p>
-          </section>
+          </Card>
 
-          <section className="card p-5 sm:p-6" aria-labelledby="reviews-heading">
+          <Card role="region" aria-labelledby="reviews-heading" className="p-5 sm:p-6">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 id="reviews-heading" className="m-0 text-xl font-semibold text-ink">
@@ -338,7 +365,7 @@ function LocationDetail() {
             </div>
 
             {rating !== null && (
-              <div className="mb-5 rounded-card border border-line bg-background p-4">
+              <Card className="mb-5 border-line bg-background p-4">
                 <div className="mb-3 flex items-center gap-3">
                   <span className="text-3xl font-bold text-ink">
                     {rating.toFixed(1).replace('.', ',')}
@@ -368,7 +395,7 @@ function LocationDetail() {
                     </div>
                   ))}
                 </dl>
-              </div>
+              </Card>
             )}
 
             {allReviews.length === 0 ? (
@@ -378,39 +405,44 @@ function LocationDetail() {
             ) : (
               <ul className="m-0 mb-6 list-none space-y-4 p-0">
                 {allReviews.map((review) => (
-                  <li key={review.id} className="rounded-card border border-line p-4">
-                    <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-ink">{review.author}</span>
-                      <span className="flex items-center gap-2 text-xs text-ink-soft">
-                        {review.status === 'pending' && (
-                          <span className="rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 font-semibold text-warning">
-                            Chờ kiểm duyệt
-                          </span>
-                        )}
-                        {formatDate(review.date)}
-                      </span>
-                    </div>
-                    <div className="mb-2 flex items-center gap-2">
-                      <Stars value={review.overall} />
-                      <span className="text-sm font-semibold text-ink">
-                        {review.overall.toFixed(1).replace('.', ',')}
-                      </span>
-                    </div>
-                    <p className="m-0 text-sm leading-relaxed text-ink">{review.text}</p>
-                    {review.providerReply && (
-                      <div className="mt-3 rounded-btn bg-primary-soft p-3 text-sm">
-                        <p className="m-0 mb-1 font-semibold text-primary-hover">
-                          Phản hồi từ cơ sở
-                        </p>
-                        <p className="m-0 text-ink">{review.providerReply}</p>
+                  <li key={review.id}>
+                    <Card className="p-4">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-semibold text-ink">{review.author}</span>
+                        <span className="flex items-center gap-2 text-xs text-ink-soft">
+                          {review.status === 'pending' && (
+                            <Badge
+                              variant="outline"
+                              className="border-warning/30 bg-warning/10 text-warning"
+                            >
+                              Chờ kiểm duyệt
+                            </Badge>
+                          )}
+                          {formatDate(review.date)}
+                        </span>
                       </div>
-                    )}
+                      <div className="mb-2 flex items-center gap-2">
+                        <Stars value={review.overall} />
+                        <span className="text-sm font-semibold text-ink">
+                          {review.overall.toFixed(1).replace('.', ',')}
+                        </span>
+                      </div>
+                      <p className="m-0 text-sm leading-relaxed text-ink">{review.text}</p>
+                      {review.providerReply && (
+                        <Card className="mt-3 gap-1 rounded-btn border-transparent bg-primary-soft p-3 text-sm">
+                          <p className="m-0 mb-1 font-semibold text-primary-hover">
+                            Phản hồi từ cơ sở
+                          </p>
+                          <p className="m-0 text-ink">{review.providerReply}</p>
+                        </Card>
+                      )}
+                    </Card>
                   </li>
                 ))}
               </ul>
             )}
 
-            <div className="rounded-card border border-line bg-background p-4 sm:p-5">
+            <Card className="border-line bg-background p-4 sm:p-5">
               <h3 className="mt-0 mb-1 text-lg font-semibold text-ink">
                 Chia sẻ trải nghiệm của bạn
               </h3>
@@ -419,15 +451,17 @@ function LocationDetail() {
               </p>
 
               {!user ? (
-                <div className="rounded-btn border border-line bg-surface p-4">
-                  <p className="m-0 mb-3 text-sm text-ink">
+                <Card className="gap-3 rounded-btn border-line bg-surface p-4">
+                  <p className="m-0 text-sm text-ink">
                     Bạn cần đăng nhập để viết đánh giá. Khách vẫn có thể xem đánh giá và báo cáo
                     thông tin sai.
                   </p>
-                  <Link to="/account" className="btn btn-primary text-sm">
-                    Đăng nhập tài khoản phụ huynh
-                  </Link>
-                </div>
+                  <Button asChild className="self-start text-sm">
+                    <Link to="/account" className="no-underline">
+                      Đăng nhập tài khoản phụ huynh
+                    </Link>
+                  </Button>
+                </Card>
               ) : (
                 <form onSubmit={handleReviewSubmit} className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
@@ -463,52 +497,68 @@ function LocationDetail() {
                     />
                   </div>
 
-                  <label htmlFor="review-text" className="block text-sm">
-                    <span className="mb-1 block font-medium text-ink">Trải nghiệm của bạn</span>
-                    <textarea
+                  <div>
+                    <Label htmlFor="review-text" className="mb-1.5">
+                      Trải nghiệm của bạn
+                    </Label>
+                    <Textarea
                       id="review-text"
-                      className="textarea"
                       required
                       minLength={10}
                       value={reviewText}
                       onChange={(event) => setReviewText(event.target.value)}
                       placeholder="Điều gì đã phù hợp hoặc chưa phù hợp với gia đình bạn?"
                     />
-                  </label>
+                  </div>
 
-                  <label className="flex items-start gap-2 text-sm text-ink">
-                    <input
-                      type="checkbox"
+                  <div className="flex items-start gap-2">
+                    <Checkbox
+                      id="review-anonymous"
                       checked={anonymous}
-                      onChange={(event) => setAnonymous(event.target.checked)}
-                      className="mt-1 h-4 w-4 accent-primary"
+                      onCheckedChange={(checked) => setAnonymous(checked === true)}
+                      className="mt-1"
                     />
-                    Không công khai tên của tôi
-                  </label>
+                    <Label
+                      htmlFor="review-anonymous"
+                      className="cursor-pointer items-start leading-snug font-normal text-ink"
+                    >
+                      Không công khai tên của tôi
+                    </Label>
+                  </div>
 
-                  <p className="m-0 rounded-btn bg-primary-soft p-3 text-xs leading-relaxed text-primary-hover">
-                    Không chia sẻ tên, hình ảnh, hồ sơ y tế hoặc thông tin nhận dạng trẻ. Đánh giá
-                    sẽ được kiểm duyệt trước khi công bố.
-                  </p>
+                  <Alert
+                    role="note"
+                    className="border-transparent bg-primary-soft px-3 py-2.5 text-primary-hover"
+                  >
+                    <AlertDescription className="text-xs leading-relaxed text-primary-hover">
+                      Không chia sẻ tên, hình ảnh, hồ sơ y tế hoặc thông tin nhận dạng trẻ. Đánh
+                      giá sẽ được kiểm duyệt trước khi công bố.
+                    </AlertDescription>
+                  </Alert>
 
                   {reviewNotice && (
-                    <p role="status" className="m-0 rounded-btn border border-line bg-surface p-3 text-sm text-ink">
-                      {reviewNotice}
-                    </p>
+                    <Alert
+                      role="status"
+                      className="border-line bg-surface px-3 py-2 text-ink"
+                    >
+                      <AlertDescription className="text-ink">
+                        {reviewNotice}
+                      </AlertDescription>
+                    </Alert>
                   )}
 
-                  <button type="submit" className="btn btn-primary">
+                  <Button type="submit">
                     <Send size={18} aria-hidden />
                     Gửi đánh giá
-                  </button>
+                  </Button>
                 </form>
               )}
-            </div>
-          </section>
+            </Card>
+          </Card>
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <section className="card p-5" aria-labelledby="contact-heading">
+          <Card role="region" aria-labelledby="contact-heading" className="p-5">
             <h2 id="contact-heading" className="mt-0 mb-3 text-lg font-semibold text-ink">
               Liên hệ
             </h2>
@@ -543,18 +593,20 @@ function LocationDetail() {
                 <span className="text-ink">{location.hours}</span>
               </li>
             </ul>
-            <a
-              href={directionsUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-secondary mt-4 w-full text-sm"
-            >
-              <Navigation size={16} aria-hidden />
-              Mở chỉ đường
-            </a>
-          </section>
+            <Button asChild variant="outline" className="mt-4 w-full text-sm">
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="no-underline"
+              >
+                <Navigation size={16} aria-hidden />
+                Mở chỉ đường
+              </a>
+            </Button>
+          </Card>
 
-          <section className="card p-5" aria-labelledby="verification-heading">
+          <Card role="region" aria-labelledby="verification-heading" className="p-5">
             <h2
               id="verification-heading"
               className="mt-0 mb-3 text-lg font-semibold text-ink"
@@ -574,9 +626,9 @@ function LocationDetail() {
                 {formatDate(location.verifiedAt)}
               </p>
             )}
-          </section>
+          </Card>
 
-          <section className="card p-5" aria-labelledby="report-heading">
+          <Card role="region" aria-labelledby="report-heading" className="p-5">
             <h2 id="report-heading" className="mt-0 mb-2 flex items-center gap-2 text-lg font-semibold text-ink">
               <Flag size={18} aria-hidden className="text-warning" />
               Báo cáo thông tin sai
@@ -585,63 +637,79 @@ function LocationDetail() {
               Không cần đăng nhập. Báo cáo của bạn giúp cộng đồng cập nhật thông tin chính xác.
             </p>
             {!reportOpen ? (
-              <button
+              <Button
                 type="button"
-                className="btn btn-secondary w-full text-sm"
+                variant="outline"
+                className="w-full text-sm"
                 onClick={() => {
                   setReportOpen(true)
                   setReportNotice('')
                 }}
               >
                 Báo cáo thông tin sai
-              </button>
+              </Button>
             ) : (
               <form onSubmit={handleReportSubmit} className="space-y-3">
-                <label htmlFor="report-reason" className="block text-sm">
-                  <span className="mb-1 block font-medium text-ink">Lý do</span>
-                  <select
-                    id="report-reason"
-                    className="select"
-                    value={reportReason}
-                    onChange={(event) => setReportReason(event.target.value)}
-                  >
-                    <option>Thông tin liên hệ sai</option>
-                    <option>Địa chỉ hoặc giờ làm việc đã thay đổi</option>
-                    <option>Cơ sở không còn hoạt động</option>
-                    <option>Loại dịch vụ không đúng</option>
-                    <option>Lý do khác</option>
-                  </select>
-                </label>
-                <label htmlFor="report-details" className="block text-sm">
-                  <span className="mb-1 block font-medium text-ink">Chi tiết thêm</span>
-                  <textarea
+                <div>
+                  <Label htmlFor="report-reason" className="mb-1.5">
+                    Lý do
+                  </Label>
+                  <Select value={reportReason} onValueChange={setReportReason}>
+                    <SelectTrigger id="report-reason">
+                      <SelectValue>{reportReason}</SelectValue>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Thông tin liên hệ sai">Thông tin liên hệ sai</SelectItem>
+                      <SelectItem value="Địa chỉ hoặc giờ làm việc đã thay đổi">
+                        Địa chỉ hoặc giờ làm việc đã thay đổi
+                      </SelectItem>
+                      <SelectItem value="Cơ sở không còn hoạt động">
+                        Cơ sở không còn hoạt động
+                      </SelectItem>
+                      <SelectItem value="Loại dịch vụ không đúng">
+                        Loại dịch vụ không đúng
+                      </SelectItem>
+                      <SelectItem value="Lý do khác">Lý do khác</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div>
+                  <Label htmlFor="report-details" className="mb-1.5">
+                    Chi tiết thêm
+                  </Label>
+                  <Textarea
                     id="report-details"
-                    className="textarea min-h-20"
                     value={reportDetails}
                     onChange={(event) => setReportDetails(event.target.value)}
                     placeholder="Mô tả ngắn thông tin bạn cho là chưa đúng"
                   />
-                </label>
+                </div>
                 {reportNotice && (
-                  <p role="status" className="m-0 text-sm font-medium text-success">
-                    {reportNotice}
-                  </p>
+                  <Alert
+                    role="status"
+                    className="border-success/30 bg-success/10 px-3 py-2 text-success"
+                  >
+                    <AlertDescription className="font-medium text-success">
+                      {reportNotice}
+                    </AlertDescription>
+                  </Alert>
                 )}
                 <div className="flex gap-2">
-                  <button type="submit" className="btn btn-primary flex-1 text-sm">
+                  <Button type="submit" className="flex-1 text-sm">
                     Gửi báo cáo
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="btn btn-secondary text-sm"
+                    variant="outline"
+                    className="text-sm"
                     onClick={() => setReportOpen(false)}
                   >
                     Đóng
-                  </button>
+                  </Button>
                 </div>
               </form>
             )}
-          </section>
+          </Card>
         </aside>
       </div>
     </main>

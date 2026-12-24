@@ -24,6 +24,20 @@ import {
 } from '../lib/geo'
 import { LOCATIONS } from '../data/locations'
 import { CategoryIcon } from '../components/ui'
+import { Alert, AlertDescription } from '../components/ui/alert'
+import { Button } from '../components/ui/button'
+import { Card } from '../components/ui/card'
+import { Checkbox } from '../components/ui/checkbox'
+import { Input } from '../components/ui/input'
+import { Label } from '../components/ui/label'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '../components/ui/select'
+import { Toggle } from '../components/ui/toggle'
 
 export const Route = createFileRoute('/')({
   component: Home,
@@ -37,6 +51,20 @@ const AGE_RANGES: Record<Exclude<AgeFilter, 'all'>, [number, number]> = {
   '6-12': [6, 12],
   '12-18': [12, 18],
 }
+
+const DISTANCE_OPTIONS: { value: DistanceFilter; label: string }[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: '3', label: 'Trong 3 km' },
+  { value: '5', label: 'Trong 5 km' },
+  { value: '10', label: 'Trong 10 km' },
+]
+
+const AGE_OPTIONS: { value: AgeFilter; label: string }[] = [
+  { value: 'all', label: 'Tất cả độ tuổi' },
+  { value: '0-6', label: '0 – 6 tuổi' },
+  { value: '6-12', label: '6 – 12 tuổi' },
+  { value: '12-18', label: '12 – 18 tuổi' },
+]
 
 function Home() {
   const [query, setQuery] = useState('')
@@ -149,31 +177,33 @@ function Home() {
 
   const searchInput = (id: string, className = '') => (
     <div className={`relative ${className}`}>
-      <label htmlFor={id} className="sr-only">
+      <Label htmlFor={id} className="sr-only">
         Tìm theo tên cơ sở, dịch vụ hoặc khu vực
-      </label>
+      </Label>
       <Search
         size={18}
         aria-hidden
-        className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-ink-soft"
+        className="pointer-events-none absolute top-1/2 left-3 z-10 -translate-y-1/2 text-ink-soft"
       />
-      <input
+      <Input
         id={id}
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Tên cơ sở, dịch vụ, khu vực…"
-        className="input pr-10 pl-10"
+        className="pr-12 pl-10"
       />
       {query && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           aria-label="Xóa từ khóa tìm kiếm"
           onClick={() => setQuery('')}
-          className="absolute top-1/2 right-2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-full text-ink-soft hover:bg-primary-soft"
+          className="absolute top-1/2 right-0.5 -translate-y-1/2 rounded-full text-ink-soft hover:bg-primary-soft"
         >
           <X size={16} aria-hidden />
-        </button>
+        </Button>
       )}
     </div>
   )
@@ -186,65 +216,87 @@ function Home() {
           {CATEGORY_ORDER.map((category) => {
             const active = activeCategories.includes(category)
             return (
-              <button
+              <Toggle
                 key={category}
-                type="button"
-                className="chip"
-                aria-pressed={active}
-                onClick={() => toggleCategory(category)}
+                variant="outline"
+                pressed={active}
+                onPressedChange={() => toggleCategory(category)}
               >
                 <CategoryIcon category={category} size={14} />
                 {CATEGORIES[category].short}
                 {active && <Check size={14} aria-hidden />}
-              </button>
+              </Toggle>
             )
           })}
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-ink">Khoảng cách</span>
-          <select
-            className="select"
+        <div>
+          <Label htmlFor="filter-distance" className="mb-1.5">
+            Khoảng cách
+          </Label>
+          <Select
             value={maxDistance}
-            onChange={(event) => setMaxDistance(event.target.value as DistanceFilter)}
+            onValueChange={(value) => setMaxDistance(value as DistanceFilter)}
           >
-            <option value="all">Tất cả</option>
-            <option value="3">Trong 3 km</option>
-            <option value="5">Trong 5 km</option>
-            <option value="10">Trong 10 km</option>
-          </select>
-        </label>
-        <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-ink">Độ tuổi hỗ trợ</span>
-          <select
-            className="select"
+            <SelectTrigger id="filter-distance">
+              <SelectValue>
+                {DISTANCE_OPTIONS.find((option) => option.value === maxDistance)?.label}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {DISTANCE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div>
+          <Label htmlFor="filter-age" className="mb-1.5">
+            Độ tuổi hỗ trợ
+          </Label>
+          <Select
             value={ageFilter}
-            onChange={(event) => setAgeFilter(event.target.value as AgeFilter)}
+            onValueChange={(value) => setAgeFilter(value as AgeFilter)}
           >
-            <option value="all">Tất cả độ tuổi</option>
-            <option value="0-6">0 – 6 tuổi</option>
-            <option value="6-12">6 – 12 tuổi</option>
-            <option value="12-18">12 – 18 tuổi</option>
-          </select>
-        </label>
+            <SelectTrigger id="filter-age">
+              <SelectValue>
+                {AGE_OPTIONS.find((option) => option.value === ageFilter)?.label}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              {AGE_OPTIONS.map((option) => (
+                <SelectItem key={option.value} value={option.value}>
+                  {option.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
-      <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-soft">
-        <input
-          type="checkbox"
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id="filter-sync-bounds"
           checked={syncBounds}
-          onChange={(event) => setSyncBounds(event.target.checked)}
-          className="mt-1 h-4 w-4 accent-primary"
+          onCheckedChange={(checked) => setSyncBounds(checked === true)}
+          className="mt-1"
         />
-        Chỉ hiện cơ sở trong vùng bản đồ đang xem
-      </label>
+        <Label
+          htmlFor="filter-sync-bounds"
+          className="cursor-pointer items-start leading-snug font-normal text-ink-soft"
+        >
+          Chỉ hiện cơ sở trong vùng bản đồ đang xem
+        </Label>
+      </div>
     </div>
   )
 
   const legend = (
-    <div className="card hidden max-w-xs p-3 text-xs shadow-sm md:block">
+    <Card className="hidden max-w-xs p-3 text-xs shadow-sm md:block">
       <p className="mb-2 font-semibold text-ink">Chú giải loại hình</p>
       <ul className="m-0 list-none space-y-1.5 p-0">
         {CATEGORY_ORDER.map((category) => (
@@ -263,7 +315,7 @@ function Home() {
       <p className="mt-2 mb-0 leading-snug">
         Mỗi điểm có ký hiệu và nhãn chữ; màu chỉ hỗ trợ nhận diện.
       </p>
-    </div>
+    </Card>
   )
 
   return (
@@ -276,14 +328,15 @@ function Home() {
       >
         <div className="border-b border-line p-4">
           <div className="mb-3 flex items-center justify-between gap-2 md:hidden">
-            <button
+            <Button
               type="button"
-              className="btn btn-secondary min-h-10 px-3 py-1.5 text-sm"
+              variant="outline"
+              size="sm"
               onClick={() => setMobileView('map')}
             >
               <MapPin size={16} aria-hidden />
               Xem bản đồ
-            </button>
+            </Button>
             <span className="text-sm font-medium text-ink-soft">
               {filtered.length} cơ sở
             </span>
@@ -300,20 +353,24 @@ function Home() {
 
           {searchInput('search-sidebar', 'mb-2')}
 
-          <button
+          <Button
             type="button"
-            className="btn btn-secondary mb-3 w-full"
+            variant="outline"
+            className="mb-3 w-full"
             onClick={handleNearMe}
             disabled={locating}
           >
             <Crosshair size={18} aria-hidden />
             {locating ? 'Đang xác định vị trí…' : 'Tìm cơ sở gần tôi'}
-          </button>
+          </Button>
 
           {geoMessage && (
-            <p role="status" className="mt-0 mb-3 text-sm text-warning">
-              {geoMessage}
-            </p>
+            <Alert
+              role="status"
+              className="mb-3 border-warning/30 bg-warning/10 px-3 py-2 text-warning"
+            >
+              <AlertDescription className="text-warning">{geoMessage}</AlertDescription>
+            </Alert>
           )}
 
           {filterPanel}
@@ -325,33 +382,30 @@ function Home() {
             {userPos ? ' · tính từ vị trí của bạn' : ' · dữ liệu minh họa'}
           </p>
           {(activeFilterCount > 0 || query) && (
-            <button
+            <Button
               type="button"
-              className="text-sm font-medium text-primary underline"
+              variant="link"
+              className="h-auto min-h-0 p-0 text-sm font-medium underline"
               onClick={resetFilters}
             >
               Xóa bộ lọc
-            </button>
+            </Button>
           )}
         </div>
 
         <div className="no-scrollbar flex-1 space-y-3 overflow-y-auto p-4">
           {filtered.length === 0 ? (
-            <div className="card p-6 text-center">
+            <Card className="p-6 text-center">
               <p className="mt-0 mb-2 font-semibold text-ink">
                 Chưa tìm thấy cơ sở phù hợp trong vùng này
               </p>
               <p className="mt-0 mb-4 text-sm text-ink-soft">
                 Thử kéo bản đồ ra xa hơn, bỏ lọc vùng bản đồ hoặc xóa bớt điều kiện.
               </p>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={resetFilters}
-              >
+              <Button type="button" onClick={resetFilters}>
                 Mở rộng tìm kiếm
-              </button>
-            </div>
+              </Button>
+            </Card>
           ) : (
             filtered.map((location) => (
               <LocationCard
@@ -384,26 +438,31 @@ function Home() {
 
         <div className="pointer-events-none absolute inset-x-0 top-3 z-10 flex gap-2 px-3 md:hidden">
           <div className="pointer-events-auto flex-1 rounded-btn bg-surface/95 p-1 shadow-sm">
-            {searchInput('search-mobile', '[&_input]:border-0 [&_input]:bg-transparent')}
+            {searchInput(
+              'search-mobile',
+              '[&_input]:border-0 [&_input]:bg-transparent [&_input]:shadow-none',
+            )}
           </div>
-          <button
+          <Button
             type="button"
+            variant="outline"
+            size="icon"
             onClick={handleNearMe}
             disabled={locating}
             aria-label="Tìm cơ sở gần tôi"
-            className="btn btn-secondary pointer-events-auto min-h-11 min-w-11 shrink-0 px-3 shadow-sm"
+            className="pointer-events-auto shrink-0 shadow-sm"
           >
             <Crosshair size={20} aria-hidden />
-          </button>
+          </Button>
         </div>
 
         {geoMessage && (
-          <p
+          <Alert
             role="status"
-            className="absolute top-16 left-3 right-3 z-10 rounded-btn bg-surface/95 px-3 py-2 text-sm text-warning shadow-sm md:hidden"
+            className="absolute top-16 right-3 left-3 z-10 border-warning/30 bg-surface/95 px-3 py-2 text-warning shadow-sm md:hidden"
           >
-            {geoMessage}
-          </p>
+            <AlertDescription className="text-warning">{geoMessage}</AlertDescription>
+          </Alert>
         )}
 
         <div className="pointer-events-none absolute bottom-3 left-3 z-10 hidden md:block">
@@ -412,19 +471,21 @@ function Home() {
 
         {sheetLocation && (
           <div className="absolute inset-x-3 bottom-3 z-10 md:hidden">
-            <div className="card max-h-[42dvh] overflow-y-auto p-4 shadow-lg">
+            <Card className="max-h-[42dvh] overflow-y-auto p-4 shadow-lg">
               <div className="mb-1 flex items-center justify-between gap-2">
                 <span className="text-xs font-semibold tracking-wide text-primary uppercase">
                   {sheetLocation.id === selectedId ? 'Đang chọn' : 'Gần nhất'}
                 </span>
-                <button
+                <Button
                   type="button"
-                  className="btn btn-ghost min-h-9 px-2 py-1 text-sm"
+                  variant="ghost"
+                  size="sm"
+                  className="min-h-9 px-2 py-1 text-sm"
                   onClick={() => setMobileView('list')}
                 >
                   <List size={16} aria-hidden />
                   Danh sách ({filtered.length})
-                </button>
+                </Button>
               </div>
               <h2 className="m-0 text-base font-semibold text-ink">
                 {sheetLocation.name}
@@ -438,38 +499,43 @@ function Home() {
                 {sheetLocation.district} · {sheetLocation.ageLabel}
               </p>
               <div className="flex gap-2">
-                <Link
-                  to="/locations/$locationId"
-                  params={{ locationId: sheetLocation.id }}
-                  className="btn btn-primary flex-1 text-sm"
-                >
-                  Xem chi tiết
-                </Link>
-                <a
-                  href={`https://www.google.com/maps/dir/?api=1&destination=${sheetLocation.lat},${sheetLocation.lng}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="btn btn-secondary text-sm"
-                >
-                  Chỉ đường
-                </a>
+                <Button asChild className="flex-1 text-sm">
+                  <Link
+                    to="/locations/$locationId"
+                    params={{ locationId: sheetLocation.id }}
+                    className="no-underline"
+                  >
+                    Xem chi tiết
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" className="text-sm">
+                  <a
+                    href={`https://www.google.com/maps/dir/?api=1&destination=${sheetLocation.lat},${sheetLocation.lng}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="no-underline"
+                  >
+                    Chỉ đường
+                  </a>
+                </Button>
               </div>
-            </div>
+            </Card>
           </div>
         )}
 
         {!sheetLocation && filtered.length === 0 && (
           <div className="absolute inset-x-3 bottom-3 z-10 md:hidden">
-            <div className="card p-4 text-center text-sm text-ink-soft shadow-lg">
+            <Card className="p-4 text-center text-sm text-ink-soft shadow-lg">
               Không có cơ sở trong vùng bản đồ này.{' '}
-              <button
+              <Button
                 type="button"
-                className="font-semibold text-primary underline"
+                variant="link"
                 onClick={resetFilters}
+                className="h-auto min-h-0 p-0 text-sm font-semibold underline"
               >
                 Mở rộng tìm kiếm
-              </button>
-            </div>
+              </Button>
+            </Card>
           </div>
         )}
       </section>

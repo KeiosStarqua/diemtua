@@ -14,6 +14,7 @@ import {
   type Category,
   type VerificationStatus,
 } from '../lib/categories'
+import { Badge } from './ui/badge'
 
 const CATEGORY_ICONS: Record<Category, ComponentType<{ size?: number; 'aria-hidden'?: boolean }>> = {
   medical: Stethoscope,
@@ -35,8 +36,9 @@ export function CategoryIcon({
 export function CategoryBadge({ category }: { category: Category }) {
   const config = CATEGORIES[category]
   return (
-    <span
-      className="inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium leading-none"
+    <Badge
+      variant="outline"
+      className="gap-1.5 font-medium"
       style={{
         color: config.color,
         backgroundColor: `${config.color}12`,
@@ -45,7 +47,7 @@ export function CategoryBadge({ category }: { category: Category }) {
     >
       <CategoryIcon category={category} size={14} />
       {config.label}
-    </span>
+    </Badge>
   )
 }
 
@@ -64,13 +66,14 @@ export function VerificationBadge({
   }
   const Icon = status === 'verified' ? ShieldCheck : status === 'outdated' ? Clock : ShieldAlert
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold leading-none ${styles[status]}`}
+    <Badge
+      variant="outline"
+      className={`gap-1.5 ${styles[status]}`}
       title={showHelp ? config.description : undefined}
     >
       <Icon size={14} aria-hidden />
       {config.label}
-    </span>
+    </Badge>
   )
 }
 
