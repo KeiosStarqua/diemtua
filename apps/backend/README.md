@@ -13,7 +13,7 @@ cd apps/backend && pnpm typecheck
 cd apps/backend && pnpm deploy    # or root `just deploy-backend`
 ```
 
-First local Worker dev needs `apps/backend/.dev.vars` (copy `.dev.vars.example`). Production secret (set once): `cd apps/backend && pnpm exec cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-api --type secret_text --text <secret>`.
+First local Worker dev needs `apps/backend/.dev.vars` (copy `.dev.vars.example`). Production secret was set on first deploy via `--secrets-file` (see root `AGENTS.md`); later deploys reuse it. Custom domains: `https://api.diemtua.taquangkhoi.com` via `hosting/diemtua-domain-proxy`, alias `https://diemtua-api.diemtua.workers.dev`.
 
 ## Endpoints
 
@@ -42,8 +42,8 @@ Not implemented yet (no schema/data model): organization claims, audit logs, pro
 | --- | --- | --- |
 | `DB` | D1 binding `diemtua-db` | replaced by `DATABASE_PATH` SQLite file |
 | `BETTER_AUTH_SECRET` | secret binding | required env |
-| `BETTER_AUTH_URL` | `http://localhost:3002` dev / `https://diemtua-api.diemtua.workers.dev` prod | env, default `http://localhost:3002` |
-| `CORS_ORIGINS` | comma-separated trusted origins per mode | env, default `http://localhost:3000,http://localhost:3001` |
+| `BETTER_AUTH_URL` | `http://localhost:3002` dev / `https://api.diemtua.taquangkhoi.com` prod | env, default `http://localhost:3002` |
+| `CORS_ORIGINS` | comma-separated trusted origins per mode (prod: `diemtua.taquangkhoi.com`, `admin.diemtua.taquangkhoi.com`, web/admin workers.dev) | env, default `http://localhost:3000,http://localhost:3001` |
 | `DATABASE_PATH` | — | default `./data/diemtua.db` (`:memory:` supported) |
 | `MIGRATIONS_DIR` | — | default `../web/migrations` |
 | `PORT` | — | default `3002` |
@@ -66,4 +66,4 @@ Open `http://localhost:3002/docs`. SQLite data persists in the `diemtua-data` vo
 
 - `cd apps/backend && pnpm typecheck && pnpm test` (tests run the Hono app on in-memory SQLite with the real migrations: public filters, 401/403 guards, review approve, submission moderation, verification override)
 - Node smoke: start `pnpm dev:node`, check `/health`, `/openapi.json`, `/docs`, `/v1/locations`.
-- Worker deploy: `just deploy-backend`, then check live `/health`, `/openapi.json`, `/v1/locations` on `https://diemtua-api.diemtua.workers.dev`.
+- Worker deploy: `just deploy-backend`, then check live `/health`, `/openapi.json`, `/v1/locations` on `https://api.diemtua.taquangkhoi.com` and the workers.dev alias.

@@ -3,5 +3,6 @@ declare namespace Cloudflare {
     DB: D1Database;
     BETTER_AUTH_SECRET: string;
     BETTER_AUTH_URL: string;
+    TRUSTED_ORIGINS?: string;
   }
 }

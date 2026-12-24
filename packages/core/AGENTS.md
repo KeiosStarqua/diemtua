@@ -17,7 +17,7 @@
 
 - DB migrations/config/scripts remain in `apps/web` (`drizzle.config.ts` points here); schema is the source of truth and shared by both Workers.
 - Server-only modules (`db/`, `auth.ts`, `server/app.ts`) import `env` from `cloudflare:workers`; never import them from client components.
-- Both apps and `apps/backend` must keep identical D1 and Better Auth env binding names (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`). Session cookies are host-scoped per Worker; shared user/session tables live in D1. `auth-factory.ts` (`@diemtua/core/auth/create`) constructs Better Auth without `cloudflare:workers` or TanStack plugins so backend runs it on Workers and Node/SQLite; keep its options aligned with `auth.ts`.
+- Both apps and `apps/backend` must keep identical D1 and Better Auth env binding names (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`, optional `TRUSTED_ORIGINS`). Session cookies are host-scoped per Worker; shared user/session tables live in D1. `auth-factory.ts` (`@diemtua/core/auth/create`) constructs Better Auth without `cloudflare:workers` or TanStack plugins so backend runs it on Workers and Node/SQLite; keep its options aligned with `auth.ts`.
 - Validation schemas live in `src/db/validation.ts`; never duplicate or loosen them in app code.
 - Do not use app-local `#/*` imports inside this package; use relative imports so apps can consume source through package exports.
 - Never destroy DB data/schema without explicit user approval (see root `AGENTS.md`).

@@ -8,5 +8,8 @@ export const auth = createAuth({
   db,
   secret: env.BETTER_AUTH_SECRET,
   baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: env.TRUSTED_ORIGINS?.split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
   plugins: [tanstackStartCookies()],
 });

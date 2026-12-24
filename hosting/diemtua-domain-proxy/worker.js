@@ -1,11 +1,19 @@
-// Public entry point for diemtua.taquangkhoi.com: proxies every request to the
-// Worker hosted in the DiemTua account so the domain can stay in Tôi Khôi.
-const UPSTREAM = "https://diemtua-web.diemtua.workers.dev";
+// Public entry point for diemtua.taquangkhoi.com and its api/admin subdomains:
+// proxies each hostname to the Worker hosted in the DiemTua account so the
+// domain can stay in Tôi Khôi.
+const UPSTREAMS = {
+  "diemtua.taquangkhoi.com": "https://diemtua-web.diemtua.workers.dev",
+  "admin.diemtua.taquangkhoi.com": "https://diemtua-admin.diemtua.workers.dev",
+  "api.diemtua.taquangkhoi.com": "https://diemtua-api.diemtua.workers.dev",
+};
 
 export default {
   async fetch(request) {
     const url = new URL(request.url);
-    const target = new URL(url.pathname + url.search, UPSTREAM);
+    const upstream = UPSTREAMS[url.hostname];
+    if (!upstream) return new Response("Not found", { status: 404 });
+
+    const target = new URL(url.pathname + url.search, upstream);
     const headers = new Headers(request.headers);
     headers.set("x-forwarded-host", url.host);
 

@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config";
 
-const PRODUCTION_URL = "https://diemtua-api.diemtua.workers.dev";
+const PRODUCTION_URL = "https://api.diemtua.taquangkhoi.com";
 
 export default defineConfig(({ mode }) => ({
   accountId: "9b8a920ea27540caef2d39378aefd1fb",
@@ -20,7 +20,7 @@ export default defineConfig(({ mode }) => ({
       CORS_ORIGINS: bindings.text(
         mode === "development"
           ? "http://localhost:3000,http://localhost:3001"
-          : "https://diemtua-web.diemtua.workers.dev,https://diemtua-admin.diemtua.workers.dev,https://diemtua.taquangkhoi.com",
+          : "https://diemtua.taquangkhoi.com,https://admin.diemtua.taquangkhoi.com,https://diemtua-web.diemtua.workers.dev,https://diemtua-admin.diemtua.workers.dev",
       ),
     },
     observability: {

@@ -31,7 +31,7 @@ Independent Hono API for Diem Tua (Worker `diemtua-api`, package `backend`). Exp
 
 - Add an endpoint as a `createRoute` with schemas in `schemas.ts`; reuse core validation schemas for bodies. Update the test in `app.test.ts`.
 - Worker dev: copy `.dev.vars.example` to `.dev.vars` (gitignored) with a long `BETTER_AUTH_SECRET`; `pnpm dev` serves `http://localhost:3002`. Node dev: `pnpm dev:node` (SQLite at `./data/diemtua.db`).
-- Deploy: `cd apps/backend && pnpm deploy` or root `just deploy-backend`; set `BETTER_AUTH_SECRET` secret once on Worker `diemtua-api` (`cf workers secrets update ...`). Smoke-check `https://diemtua-api.diemtua.workers.dev/health`, `/openapi.json`, `/v1/locations`.
+- Deploy: `cd apps/backend && pnpm deploy` or root `just deploy-backend`; set `BETTER_AUTH_SECRET` secret once on Worker `diemtua-api` (`cf workers secrets update ...`). Smoke-check `https://api.diemtua.taquangkhoi.com/health`, `/openapi.json`, `/v1/locations` (workers.dev alias remains).
 - Better Auth cookie is host-scoped on the API origin; when migrating web/admin to call this API cross-origin, enable cross-subdomain cookies or proxy `/api/*` through each frontend (see README).
 - Not yet built: frontend migration (`apps/web`, `apps/admin` still call their own `/api/app` + `/api/auth`), shared API client package, claims/audit logs/provider replies/R2.
 

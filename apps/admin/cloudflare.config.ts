@@ -1,6 +1,6 @@
 import { bindings, defineConfig } from "cf/config";
 
-const PRODUCTION_URL = "https://diemtua-admin.diemtua.workers.dev";
+const PRODUCTION_URL = "https://admin.diemtua.taquangkhoi.com";
 
 export default defineConfig(({ mode }) => ({
   accountId: "9b8a920ea27540caef2d39378aefd1fb",
@@ -16,6 +16,11 @@ export default defineConfig(({ mode }) => ({
       BETTER_AUTH_SECRET: bindings.secret(),
       BETTER_AUTH_URL: bindings.text(
         mode === "development" ? "http://localhost:3001" : PRODUCTION_URL,
+      ),
+      TRUSTED_ORIGINS: bindings.text(
+        mode === "development"
+          ? "http://localhost:3001"
+          : "https://diemtua-admin.diemtua.workers.dev",
       ),
     },
     observability: {

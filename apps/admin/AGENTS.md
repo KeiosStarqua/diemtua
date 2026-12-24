@@ -11,7 +11,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - `src/routes/api/app/$.ts` — shared app API handler from `@diemtua/core/server/app`
 - `src/lib/api.ts` — fetch client for `/api/app/state`, `contributions/moderate`, `verifications`
 - `src/styles.css` — admin-only Tailwind v4 entry mapping `@diemtua/design-tokens` tokens; Phosphor icons (`@phosphor-icons/react`)
-- `cloudflare.config.ts` — Worker `diemtua-admin` bound to DiemTua account, D1 `diemtua-db`, and its own `BETTER_AUTH_URL` (`http://localhost:3001` dev / `https://diemtua-admin.diemtua.workers.dev` prod)
+- `cloudflare.config.ts` — Worker `diemtua-admin` bound to DiemTua account, D1 `diemtua-db`, and its own `BETTER_AUTH_URL` (`http://localhost:3001` dev / `https://admin.diemtua.taquangkhoi.com` prod; `TRUSTED_ORIGINS` also allows the `diemtua-admin.diemtua.workers.dev` alias)
 
 ## Local Contracts
 
@@ -20,7 +20,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - Vietnamese copy, WCAG 2.2 AA, 44px touch targets, Phosphor icons only, Warm Minimalism tokens from `@diemtua/design-tokens`; UI must not rely on color alone.
 - Every mutation validates server-side through shared Zod schemas; no DB credentials or service logic in components.
 - Run `pnpm generate-routes` after adding/renaming routes. `#/*` import alias maps to `src/*`; shared code comes from `@diemtua/core/*`.
-- Deploy with `cd apps/admin && pnpm deploy` or root `just deploy-admin`; verify `https://diemtua-admin.diemtua.workers.dev`.
+- Deploy with `cd apps/admin && pnpm deploy` or root `just deploy-admin`; verify `https://admin.diemtua.taquangkhoi.com` (custom domain via `hosting/diemtua-domain-proxy`; `https://diemtua-admin.diemtua.workers.dev` still works).
 
 ## Work Guidance
 
