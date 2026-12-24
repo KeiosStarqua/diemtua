@@ -93,8 +93,8 @@ db-reset-local:
 db-query sql:
     cd {{web}} && pnpm db:query --sql "$1"
 
-# Create/promote an admin and set its password on remote D1 (defaults: hello@taquanngkhoi.com / 1234)
-db-set-admin email="hello@taquanngkhoi.com" password="1234":
+# Create/promote an admin and set its password on remote D1 (defaults: hello@taquangkhoi.com / 1234)
+db-set-admin email="hello@taquangkhoi.com" password="1234":
     node scripts/set-admin.mjs "{{email}}" "{{password}}"
 
 # Set the password for an existing account on remote D1
