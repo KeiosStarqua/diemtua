@@ -38,3 +38,12 @@ Installation notes (from https://better-auth.com/docs/installation), adapted to 
 - Client: `web/src/lib/auth-client.ts` with `createAuthClient` from `better-auth/react` (`baseURL` optional on same domain).
 - Methods: enable `emailAndPassword`, `socialProviders`, and optional plugins (passkey, username, magic link) as needed.
 - No login required to view map, read knowledge, read reviews, or report incorrect info (see `web/AGENTS.md`).
+
+### Implemented (2026-12-24)
+
+- D1 database `diemtua-db`, ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca` (APAC), bound as `env.DB` in `web/cloudflare.config.ts`; `BETTER_AUTH_URL` is a text binding (`http://localhost:3000` in development mode, the production URL otherwise).
+- Server: `web/src/lib/auth.ts` (`database: env.DB`, email/password enabled, `cf-connecting-ip`, `tanstackStartCookies()` last). Client: `web/src/lib/auth-client.ts`. Route: `web/src/routes/api/auth/$.ts`.
+- Schema: `web/migrations/0001_better_auth.sql` (tables `user`, `session`, `account`, `verification`). Apply with `cd web && pnpm exec cf d1 migrations apply 1e44889c-1b6f-4acb-b6ec-a533e74fbaca [--local] --dir migrations`.
+- Local secret lives in `web/.dev.vars` (gitignored). Production `BETTER_AUTH_SECRET` is set on Worker `diemtua-web` with `cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-web --type secret_text --text <secret>`.
+- Verified live: `GET /api/auth/ok` returns `{"ok":true}`; sign-up smoke test created a user and returned the `__Secure-better-auth.session_token` cookie (test user deleted afterward).
+- Remaining: `web/src/routes/account.tsx` still uses the demo localStorage auth in `web/src/lib/store.tsx`; wire `authClient` (sign-up/in/session/sign-out) when replacing demo auth. Regenerate/apply a migration when adding Better Auth plugins.
