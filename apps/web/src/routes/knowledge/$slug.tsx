@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowLeft, BookOpen, CalendarDays, Clock, Info, UserRound } from 'lucide-react'
-import { ARTICLE_KINDS, ARTICLES, type ArticleKind } from '../../data/knowledge'
+import { ArrowLeft, BookOpen, CalendarDays, Clock, Info, LoaderCircle, UserRound } from 'lucide-react'
+import { ARTICLE_KINDS, type ArticleKind } from '@diemtua/core/lib/knowledge'
 import { formatDate } from '@diemtua/core/lib/geo'
+import { useApp } from '../../lib/store'
 import { Button } from '../../components/ui/button'
 import { Badge as ArcBadge, type BadgeColor } from '../../components/arc/badge/badge'
 import { Breadcrumb } from '../../components/arc/breadcrumb/breadcrumb'
@@ -21,7 +22,19 @@ const KIND_COLOR: Record<ArticleKind, BadgeColor> = {
 
 function ArticleDetail() {
   const { slug } = Route.useParams()
-  const article = ARTICLES.find((item) => item.slug === slug)
+  const { articles, ready } = useApp()
+  const article = articles.find((item) => item.slug === slug)
+
+  if (!ready) {
+    return (
+      <main className="grid min-h-[50vh] place-items-center px-4">
+        <p role="status" className="flex items-center gap-2 text-ink-soft">
+          <LoaderCircle size={20} className="animate-spin" aria-hidden />
+          Đang tải bài viết…
+        </p>
+      </main>
+    )
+  }
 
   if (!article) {
     return (

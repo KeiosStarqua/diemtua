@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, Outlet, createFileRoute, useRouterState } from "@tanstack/react-router";
 import {
+  BookOpen,
   CircleNotch,
   FileText,
   Flag,
@@ -352,6 +353,10 @@ function AdminLayout() {
               <Link to="/moderation" className={NAV_LINK}>
                 <FileText size={16} aria-hidden />
                 Kiểm duyệt nội dung ({pendingCount})
+              </Link>
+              <Link to="/knowledge" className={NAV_LINK}>
+                <BookOpen size={16} aria-hidden />
+                Kiến thức ({state.articles.length})
               </Link>
               <Link to="/verification" className={NAV_LINK}>
                 <MapPin size={16} aria-hidden />

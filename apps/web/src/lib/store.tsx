@@ -30,6 +30,7 @@ export type ContributionInput = Omit<
 >;
 
 type Store = AppState & {
+  ready: boolean;
   refresh: () => Promise<void>;
   toggleSaved: (id: string) => Promise<void>;
   addReview: (input: ReviewInput) => Promise<void>;
@@ -51,6 +52,7 @@ const EMPTY_STATE: AppState = {
   reports: [],
   users: [],
   verificationOverrides: {},
+  articles: [],
 };
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -70,6 +72,7 @@ const StoreContext = createContext<Store | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AppState>(EMPTY_STATE);
+  const [ready, setReady] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
@@ -77,6 +80,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setState(next);
     } catch (error) {
       console.error("Không tải được dữ liệu ứng dụng", error);
+    } finally {
+      setReady(true);
     }
   }, []);
 
@@ -95,6 +100,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
     return {
       ...state,
+      ready,
       refresh,
       toggleSaved: async (id) => {
         if (!state.user) {
@@ -124,7 +130,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         await mutate("verifications", { locationId, status });
       },
     };
-  }, [refresh, state]);
+  }, [ready, refresh, state]);
 
   return <StoreContext.Provider value={store}>{children}</StoreContext.Provider>;
 }

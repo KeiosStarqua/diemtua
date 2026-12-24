@@ -1,5 +1,6 @@
 import type { AppState, UserRole } from "@diemtua/core/lib/app-types";
 import type { VerificationStatus } from "@diemtua/core/lib/categories";
+import type { Article } from "@diemtua/core/lib/knowledge";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
@@ -67,6 +68,20 @@ export async function deleteUser(userId: string): Promise<void> {
   await request("/api/app/users/delete", {
     method: "POST",
     body: JSON.stringify({ userId }),
+  });
+}
+
+export async function saveArticle(input: Article): Promise<void> {
+  await request("/api/app/articles/save", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteArticle(slug: string): Promise<void> {
+  await request("/api/app/articles/delete", {
+    method: "POST",
+    body: JSON.stringify({ slug }),
   });
 }
 

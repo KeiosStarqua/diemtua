@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useMemo, useState } from 'react'
-import { ArrowRight, BookOpen, CalendarDays, Clock, UserRound } from 'lucide-react'
+import { ArrowRight, BookOpen, CalendarDays, Clock, LoaderCircle, UserRound } from 'lucide-react'
 import { cn } from 'cn'
 import {
-  ARTICLES,
   ARTICLE_KINDS,
   KNOWLEDGE_CATEGORIES,
   type ArticleKind,
   type KnowledgeCategory,
-} from '../../data/knowledge'
+} from '@diemtua/core/lib/knowledge'
 import { formatDate } from '@diemtua/core/lib/geo'
+import { useApp } from '../../lib/store'
 import { Button } from '../../components/ui/button'
 import { Badge as ArcBadge, type BadgeColor } from '../../components/arc/badge/badge'
 import { ChipGroup } from '../../components/arc/chip-group/chip-group'
@@ -38,39 +38,6 @@ const KIND_COLOR: Record<ArticleKind, BadgeColor> = {
 }
 
 const KIND_ORDER = Object.keys(ARTICLE_KINDS) as ArticleKind[]
-
-const CATEGORY_COUNTS = Object.fromEntries(
-  KNOWLEDGE_CATEGORIES.map((item) => [
-    item,
-    ARTICLES.filter((article) => article.category === item).length,
-  ]),
-) as Record<KnowledgeCategory, number>
-
-const CATEGORY_OPTIONS = [
-  { value: 'all', label: `Tất cả (${ARTICLES.length})` },
-  ...KNOWLEDGE_CATEGORIES.map((item) => ({
-    value: item,
-    label: `${item} (${CATEGORY_COUNTS[item]})`,
-  })),
-]
-
-const LIBRARY_STATS: Stat[] = [
-  {
-    value: ARTICLES.length,
-    label: 'Bài viết trong thư viện',
-    detail: 'Tất cả bài viết hiện có trong thư viện.',
-  },
-  {
-    value: KNOWLEDGE_CATEGORIES.length,
-    label: 'Chủ đề để lọc',
-    detail: `${KNOWLEDGE_CATEGORIES.join(', ')}.`,
-  },
-  {
-    value: KIND_ORDER.length,
-    label: 'Loại nội dung được phân biệt',
-    detail: `${KIND_ORDER.map((kind) => ARTICLE_KINDS[kind].label).join(', ')}.`,
-  },
-]
 
 const FAQ_ITEMS: FaqItem[] = [
   {
@@ -109,9 +76,53 @@ function normalizeSearch(value: string) {
 }
 
 function KnowledgeIndex() {
+  const { articles: allArticles, ready } = useApp()
   const [category, setCategory] = useState<KnowledgeCategory | 'all'>('all')
   const [query, setQuery] = useState('')
   const trimmedQuery = query.trim()
+
+  const categoryCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        KNOWLEDGE_CATEGORIES.map((item) => [
+          item,
+          allArticles.filter((article) => article.category === item).length,
+        ]),
+      ) as Record<KnowledgeCategory, number>,
+    [allArticles],
+  )
+
+  const categoryOptions = useMemo(
+    () => [
+      { value: 'all', label: `Tất cả (${allArticles.length})` },
+      ...KNOWLEDGE_CATEGORIES.map((item) => ({
+        value: item,
+        label: `${item} (${categoryCounts[item]})`,
+      })),
+    ],
+    [allArticles.length, categoryCounts],
+  )
+
+  const libraryStats = useMemo<Stat[]>(
+    () => [
+      {
+        value: allArticles.length,
+        label: 'Bài viết trong thư viện',
+        detail: 'Tất cả bài viết hiện có trong thư viện.',
+      },
+      {
+        value: KNOWLEDGE_CATEGORIES.length,
+        label: 'Chủ đề để lọc',
+        detail: `${KNOWLEDGE_CATEGORIES.join(', ')}.`,
+      },
+      {
+        value: KIND_ORDER.length,
+        label: 'Loại nội dung được phân biệt',
+        detail: `${KIND_ORDER.map((kind) => ARTICLE_KINDS[kind].label).join(', ')}.`,
+      },
+    ],
+    [allArticles.length],
+  )
 
   const activeFilters = useMemo<FilterChip[]>(() => {
     const filters: FilterChip[] = []
@@ -126,7 +137,7 @@ function KnowledgeIndex() {
 
   const articles = useMemo(() => {
     const needle = normalizeSearch(trimmedQuery)
-    const filtered = ARTICLES.filter((article) => {
+    const filtered = allArticles.filter((article) => {
       if (category !== 'all' && article.category !== category) return false
       if (!needle) return true
       const haystack = normalizeSearch(
@@ -141,9 +152,20 @@ function KnowledgeIndex() {
       return haystack.includes(needle)
     })
     return [...filtered].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-  }, [category, trimmedQuery])
+  }, [allArticles, category, trimmedQuery])
 
   const showFeatured = category === 'all' && !trimmedQuery
+
+  if (!ready) {
+    return (
+      <main className="mx-auto grid min-h-[50vh] max-w-[1200px] place-items-center px-4">
+        <p role="status" className="flex items-center gap-2 text-ink-soft">
+          <LoaderCircle size={20} className="animate-spin" aria-hidden />
+          Đang tải thư viện kiến thức…
+        </p>
+      </main>
+    )
+  }
 
   function clearFilters() {
     setCategory('all')
@@ -197,7 +219,7 @@ function KnowledgeIndex() {
             <div className="min-w-0">
               <ChipGroup
                 label="Lọc theo chủ đề"
-                options={CATEGORY_OPTIONS}
+                options={categoryOptions}
                 value={[category]}
                 multiple={false}
                 onValueChange={(next) => {
@@ -325,7 +347,7 @@ function KnowledgeIndex() {
       <StatsBand
         title="Thư viện kiến thức hiện có"
         description="Số liệu được tính trực tiếp từ các bài viết trong thư viện, không phải chỉ số đánh giá chất lượng."
-        stats={LIBRARY_STATS}
+        stats={libraryStats}
         layout="divided"
         locale="vi-VN"
       />

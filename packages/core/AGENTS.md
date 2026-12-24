@@ -7,9 +7,9 @@
 ## Ownership
 
 - `src/db/` — Drizzle schema (`schema/`), DB client (`index.ts`), Zod mutation validation (`validation.ts`, tests)
-- `src/lib/` — Better Auth server (`auth.ts`) via runtime-neutral `createAuth` factory (`auth-factory.ts`, exported as `@diemtua/core/auth/create` for `apps/backend`), auth client (`auth-client.ts`), app types (`app-types.ts`), categories/verification metadata (`categories.ts`), pure geo/date helpers (`geo.ts`)
+- `src/lib/` — Better Auth server (`auth.ts`) via runtime-neutral `createAuth` factory (`auth-factory.ts`, exported as `@diemtua/core/auth/create` for `apps/backend`), auth client (`auth-client.ts`), app types (`app-types.ts`), categories/verification metadata (`categories.ts`), knowledge article types/constants (`knowledge.ts`), pure geo/date helpers (`geo.ts`)
 - `src/server/` — app API `getAppState` and `handleAppAction` mounted by both apps at `/api/app/$`
-- `src/data/locations.ts` — static location directory (web knowledge articles stay in `apps/web/src/data/knowledge.ts`)
+- `src/data/locations.ts` — static location directory (knowledge articles live in D1 `article` table; shared article types/constants in `src/lib/knowledge.ts` exported as `@diemtua/core/lib/knowledge`)
 - `src/env.d.ts` — Cloudflare `Env` contract (`DB`, `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`) for standalone typecheck
 - `package.json` — subpath exports consumed as `@diemtua/core/*`
 

@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import {
+  BookOpen,
   FileText,
   Flag,
   LockKey,
@@ -35,6 +36,13 @@ function DashboardPage() {
       value: `${pendingCount} chờ duyệt`,
       detail: `Tổng ${state.contributions.length} đề xuất từ cộng đồng`,
       Icon: FileText,
+    },
+    {
+      to: "/knowledge",
+      title: "Thư viện kiến thức",
+      value: `${state.articles.length} bài viết`,
+      detail: "Thêm, sửa hoặc xóa bài viết hiển thị công khai",
+      Icon: BookOpen,
     },
     {
       to: "/verification",

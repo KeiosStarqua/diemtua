@@ -15,6 +15,7 @@
     "./lib/app-types": "./src/lib/app-types.ts",
     "./lib/categories": "./src/lib/categories.ts",
     "./lib/geo": "./src/lib/geo.ts",
+    "./lib/knowledge": "./src/lib/knowledge.ts",
     "./server/app": "./src/server/app.ts",
     "./package.json": "./package.json"
   },

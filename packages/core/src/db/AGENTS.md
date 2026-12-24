@@ -7,7 +7,7 @@ Drizzle ORM schema, DB client and Zod input validation for Cloudflare D1 (`diemt
 ## Ownership
 
 - `index.ts` owns the `drizzle(env.DB, { schema })` instance (server-only, imports `cloudflare:workers`).
-- `schema/` owns the database source of truth: `auth.ts` (Better Auth; singular table keys), `locations.ts`, `reviews.ts`, `submissions.ts`; `index.ts` re-exports.
+- `schema/` owns the database source of truth: `auth.ts` (Better Auth; singular table keys), `locations.ts`, `reviews.ts`, `submissions.ts`, `articles.ts` (knowledge library `article` rows); `index.ts` re-exports.
 - `validation.ts` owns Zod schemas for all app API inputs; `validation.test.ts` covers them.
 - Migrations live in `apps/web/migrations/`; `apps/web/drizzle.config.ts` points schema at `packages/core/src/db/schema/index.ts`.
 
@@ -18,7 +18,7 @@ Drizzle ORM schema, DB client and Zod input validation for Cloudflare D1 (`diemt
 - Never use `drizzle-kit push` against D1. Do not use `cf d1 migrations create` for these migrations.
 - Auth schema keys stay `user`, `session`, `account`, `verification` (Better Auth adapter `usePlural: false`). Keep Better Auth timestamps as `integer(..., { mode: "timestamp_ms" })`; app code passes `Date` objects.
 - `user.role` is `"parent" | "admin"`; signups default to `"parent"` and Better Auth `input: false` prevents client assignment.
-- Business tables: `savedLocation` (PK userId+locationId), `locationVerification` (locationId PK), `review`, `contribution`, `report`. Location IDs refer to static IDs in `packages/core/src/data/locations.ts`.
+- Business tables: `savedLocation` (PK userId+locationId), `locationVerification` (locationId PK), `review`, `contribution`, `report`, `article` (`slug` PK; `kind`/`category` text, dates `YYYY-MM-DD`, `references`/`sections` JSON; shared types/constants in `lib/knowledge.ts`, validation `saveArticleSchema`/`deleteArticleSchema`). Location IDs refer to static IDs in `packages/core/src/data/locations.ts`.
 - `cf d1 query --local` is unsupported (404); inspect local D1 via the sqlite file under `apps/web/.cloudflare/state/v3/d1/miniflare-D1DatabaseObject/`. `pnpm db:reset:local` wipes local state and reapplies all migrations.
 - Validation errors are surfaced to users in Vietnamese via Zod messages; keep new fields validated here.
 

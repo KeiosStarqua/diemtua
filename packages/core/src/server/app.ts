@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { db } from "../db";
 import {
+  article,
   contribution,
   locationVerification,
   report,
@@ -15,8 +16,10 @@ import {
   createReportSchema,
   createReviewSchema,
   createUserSchema,
+  deleteArticleSchema,
   deleteUserSchema,
   moderateContributionSchema,
+  saveArticleSchema,
   setUserRoleSchema,
   setVerificationSchema,
   toggleSavedSchema,
@@ -33,6 +36,7 @@ import type {
   UserRole,
 } from "../lib/app-types";
 import type { VerificationStatus } from "../lib/categories";
+import type { Article } from "../lib/knowledge";
 import { auth } from "../lib/auth";
 
 const LOCATION_IDS = new Set(LOCATIONS.map((location) => location.id));
@@ -128,6 +132,23 @@ function mapUser(row: typeof user.$inferSelect): ManagedUser {
   };
 }
 
+function mapArticle(row: typeof article.$inferSelect): Article {
+  return {
+    slug: row.slug,
+    kind: row.kind,
+    category: row.category,
+    title: row.title,
+    summary: row.summary,
+    author: row.author,
+    reviewer: row.reviewer ?? undefined,
+    publishedAt: row.publishedAt,
+    updatedAt: row.updatedAt,
+    readMinutes: row.readMinutes,
+    references: row.references,
+    sections: row.sections,
+  };
+}
+
 function assertLocation(locationId: string) {
   if (!LOCATION_IDS.has(locationId)) {
     throw new HttpError(400, "Địa điểm không tồn tại.");
@@ -140,6 +161,10 @@ export async function getAppState(request: Request): Promise<AppState> {
   const overrideRows = await db.select().from(locationVerification);
   const verificationOverrides: Record<string, VerificationStatus> = {};
   for (const row of overrideRows) verificationOverrides[row.locationId] = row.status;
+
+  const articles = (
+    await db.select().from(article).orderBy(desc(article.updatedAt))
+  ).map(mapArticle);
 
   if (!currentUser) {
     const reviews = await db
@@ -156,6 +181,7 @@ export async function getAppState(request: Request): Promise<AppState> {
       reports: [],
       users: [],
       verificationOverrides,
+      articles,
     };
   }
 
@@ -198,6 +224,7 @@ export async function getAppState(request: Request): Promise<AppState> {
     reports: reportRows.map(mapReport),
     users: userRows.map(mapUser),
     verificationOverrides,
+    articles,
   };
 }
 
@@ -453,6 +480,25 @@ export async function handleAppAction(request: Request): Promise<Response> {
         const authContext = await auth.$context;
         await authContext.internalAdapter.deleteUser(input.userId);
         await authContext.internalAdapter.deleteUserSessions(input.userId);
+        return Response.json({ ok: true });
+      }
+
+      case "articles/save": {
+        requireAdmin(currentUser);
+        const input = await parseBody(request, saveArticleSchema);
+        const values = { ...input, reviewer: input.reviewer || null };
+        await db
+          .insert(article)
+          .values(values)
+          .onConflictDoUpdate({ target: article.slug, set: values });
+        return Response.json({ ok: true });
+      }
+
+      case "articles/delete": {
+        requireAdmin(currentUser);
+        const input = await parseBody(request, deleteArticleSchema);
+        const result = await db.delete(article).where(eq(article.slug, input.slug));
+        if (result.meta.changes === 0) throw new HttpError(404, "Không tìm thấy bài viết.");
         return Response.json({ ok: true });
       }
 

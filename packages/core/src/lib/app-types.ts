@@ -1,6 +1,8 @@
 import type { Review, ReviewMetrics } from "../data/locations";
 import type { Category, VerificationStatus } from "./categories";
 
+import type { Article } from "./knowledge";
+
 export type UserRole = "parent" | "admin";
 
 export type AppUser = {
@@ -64,4 +66,5 @@ export type AppState = {
   reports: Report[];
   users: ManagedUser[];
   verificationOverrides: Record<string, VerificationStatus>;
+  articles: Article[];
 };

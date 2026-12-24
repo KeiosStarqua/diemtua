@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { ARTICLE_KIND_IDS, KNOWLEDGE_CATEGORIES } from "../lib/knowledge";
+
 const locationId = z.string().trim().min(1, "Thiếu mã địa điểm.").max(100);
 const categories = z
   .array(z.enum(["medical", "assessment", "special"]))
@@ -97,4 +99,43 @@ export const createReportSchema = z.object({
 export const setVerificationSchema = z.object({
   locationId,
   status: verificationStatusSchema,
+});
+
+const articleSlug = z
+  .string()
+  .trim()
+  .min(1, "Thiếu đường dẫn bài viết.")
+  .max(100, "Đường dẫn bài viết quá dài.")
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Đường dẫn chỉ gồm chữ thường, số và dấu gạch nối.",
+  );
+const articleDate = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày cần có dạng YYYY-MM-DD.");
+
+const articleSectionSchema = z.object({
+  heading: z.string().trim().min(1, "Mục cần có tiêu đề.").max(200),
+  paragraphs: z.array(z.string().trim().min(1).max(5000)).max(50).optional(),
+  bullets: z.array(z.string().trim().min(1).max(1000)).max(50).optional(),
+});
+
+export const saveArticleSchema = z.object({
+  slug: articleSlug,
+  kind: z.enum(ARTICLE_KIND_IDS, "Loại nội dung không hợp lệ."),
+  category: z.enum(KNOWLEDGE_CATEGORIES, "Chủ đề không hợp lệ."),
+  title: z.string().trim().min(1, "Vui lòng nhập tiêu đề.").max(200),
+  summary: z.string().trim().min(1, "Vui lòng nhập tóm tắt.").max(1000),
+  author: z.string().trim().min(1, "Vui lòng nhập tác giả.").max(200),
+  reviewer: z.string().trim().max(200).optional(),
+  publishedAt: articleDate,
+  updatedAt: articleDate,
+  readMinutes: z.number().int().min(1, "Thời gian đọc tối thiểu 1 phút.").max(120),
+  references: z.array(z.string().trim().min(1).max(500)).max(50),
+  sections: z.array(articleSectionSchema).min(1, "Bài viết cần ít nhất một mục.").max(50),
+});
+
+export const deleteArticleSchema = z.object({
+  slug: articleSlug,
 });

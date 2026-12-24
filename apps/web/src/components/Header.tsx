@@ -15,7 +15,6 @@ import { Button } from './ui/button'
 import { useApp } from '../lib/store'
 import { authClient } from '@diemtua/core/auth-client'
 import { LOCATIONS } from '@diemtua/core/data/locations'
-import { ARTICLES } from '../data/knowledge'
 import { CATEGORIES } from '@diemtua/core/lib/categories'
 import { CommandPalette, type CommandItem } from './arc/command-palette/command-palette'
 import { Dialog, DialogContent } from './arc/dialog/dialog'
@@ -31,7 +30,7 @@ const NAV = [
 ] as const
 
 export default function Header() {
-  const { user, savedIds, refresh } = useApp()
+  const { user, savedIds, refresh, articles } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -66,7 +65,7 @@ export default function Header() {
       icon: <Map size={16} />,
       keywords: [location.address, ...location.categories.map((category) => CATEGORIES[category].label)],
     }))
-    const articles: CommandItem[] = ARTICLES.map((article) => ({
+    const articleItems: CommandItem[] = articles.map((article) => ({
       id: `article-${article.slug}`,
       label: article.title,
       description: article.category,
@@ -74,8 +73,8 @@ export default function Header() {
       icon: <BookOpen size={16} />,
       keywords: [article.summary, article.category],
     }))
-    return [...pages, ...locations, ...articles]
-  }, [])
+    return [...pages, ...locations, ...articleItems]
+  }, [articles])
 
   async function handleSignOut() {
     if (signingOut) return

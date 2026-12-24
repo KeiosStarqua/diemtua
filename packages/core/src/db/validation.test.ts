@@ -5,7 +5,9 @@ import {
   createReportSchema,
   createReviewSchema,
   createUserSchema,
+  deleteArticleSchema,
   deleteUserSchema,
+  saveArticleSchema,
   setUserRoleSchema,
   setVerificationSchema,
   updateUserSchema,
@@ -112,5 +114,32 @@ describe("database input validation", () => {
 
     expect(deleteUserSchema.safeParse({ userId: "user-1" }).success).toBe(true);
     expect(deleteUserSchema.safeParse({ userId: "" }).success).toBe(false);
+  });
+
+  it("validates knowledge article input", () => {
+    const article = {
+      slug: "hieu-adhd-o-tre",
+      kind: "guidance",
+      category: "Tìm hiểu ADHD",
+      title: "Hiểu ADHD ở trẻ",
+      summary: "Tóm tắt bài viết.",
+      author: "Nhóm biên tập Đồng Hành",
+      reviewer: "ThS. Nguyễn Thu Hà",
+      publishedAt: "2026-09-10",
+      updatedAt: "2026-11-18",
+      readMinutes: 6,
+      references: ["Nguồn tham khảo"],
+      sections: [
+        { heading: "Mở đầu", paragraphs: ["Đoạn văn."] },
+        { heading: "Ý chính", bullets: ["Ý một."] },
+      ],
+    };
+    expect(saveArticleSchema.safeParse(article).success).toBe(true);
+    expect(saveArticleSchema.safeParse({ ...article, slug: "Có Dấu" }).success).toBe(false);
+    expect(saveArticleSchema.safeParse({ ...article, category: "Chủ đề khác" }).success).toBe(false);
+    expect(saveArticleSchema.safeParse({ ...article, sections: [] }).success).toBe(false);
+    expect(saveArticleSchema.safeParse({ ...article, readMinutes: 0 }).success).toBe(false);
+    expect(deleteArticleSchema.safeParse({ slug: article.slug }).success).toBe(true);
+    expect(deleteArticleSchema.safeParse({ slug: "" }).success).toBe(false);
   });
 });

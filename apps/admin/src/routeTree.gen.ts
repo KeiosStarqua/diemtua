@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AdminRouteImport } from './routes/_admin'
 import { Route as AdminIndexRouteImport } from './routes/_admin.index'
 import { Route as AdminAccountRouteImport } from './routes/_admin.account'
+import { Route as AdminKnowledgeRouteImport } from './routes/_admin.knowledge'
 import { Route as AdminModerationRouteImport } from './routes/_admin.moderation'
 import { Route as AdminReportsRouteImport } from './routes/_admin.reports'
 import { Route as AdminUsersRouteImport } from './routes/_admin.users'
@@ -31,6 +32,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminAccountRoute = AdminAccountRouteImport.update({
   id: '/account',
   path: '/account',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminKnowledgeRoute = AdminKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminModerationRoute = AdminModerationRouteImport.update({
@@ -67,6 +73,7 @@ const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AdminIndexRoute
   '/account': typeof AdminAccountRoute
+  '/knowledge': typeof AdminKnowledgeRoute
   '/moderation': typeof AdminModerationRoute
   '/reports': typeof AdminReportsRoute
   '/users': typeof AdminUsersRoute
@@ -76,6 +83,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/account': typeof AdminAccountRoute
+  '/knowledge': typeof AdminKnowledgeRoute
   '/moderation': typeof AdminModerationRoute
   '/reports': typeof AdminReportsRoute
   '/users': typeof AdminUsersRoute
@@ -88,6 +96,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_admin': typeof AdminRouteWithChildren
   '/_admin/account': typeof AdminAccountRoute
+  '/_admin/knowledge': typeof AdminKnowledgeRoute
   '/_admin/moderation': typeof AdminModerationRoute
   '/_admin/reports': typeof AdminReportsRoute
   '/_admin/users': typeof AdminUsersRoute
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account'
+    | '/knowledge'
     | '/moderation'
     | '/reports'
     | '/users'
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/account'
+    | '/knowledge'
     | '/moderation'
     | '/reports'
     | '/users'
@@ -121,6 +132,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_admin'
     | '/_admin/account'
+    | '/_admin/knowledge'
     | '/_admin/moderation'
     | '/_admin/reports'
     | '/_admin/users'
@@ -157,6 +169,13 @@ declare module '@tanstack/react-router' {
       path: '/account'
       fullPath: '/account'
       preLoaderRoute: typeof AdminAccountRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/_admin/knowledge': {
+      id: '/_admin/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof AdminKnowledgeRouteImport
       parentRoute: typeof AdminRoute
     }
     '/_admin/moderation': {
@@ -206,6 +225,7 @@ declare module '@tanstack/react-router' {
 
 interface AdminRouteChildren {
   AdminAccountRoute: typeof AdminAccountRoute
+  AdminKnowledgeRoute: typeof AdminKnowledgeRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminReportsRoute: typeof AdminReportsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -215,6 +235,7 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminAccountRoute: AdminAccountRoute,
+  AdminKnowledgeRoute: AdminKnowledgeRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminReportsRoute: AdminReportsRoute,
   AdminUsersRoute: AdminUsersRoute,
