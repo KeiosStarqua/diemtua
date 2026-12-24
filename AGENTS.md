@@ -22,3 +22,19 @@ The `web/` TanStack Start app deploys with `cf` (Cloudflare CLI 1.0) + `@cloudfl
 - `workerd` is approved in root `pnpm-workspace.yaml` `allowBuilds` so installs don't fail on ignored build scripts.
 - Note: an existing Worker named `web` already exists in the DiemTua account (custom domain `hackrack.taquangkhoi.com`), so this app uses `diemtua-web` instead to avoid overwriting it.
 - `vite preview` takes a lock per project; another preview may already be running on port 3200, so use `--bypass-lock --port <port>` when needed.
+
+## Auth & data (Better Auth + Cloudflare D1)
+
+We use **Better Auth** (`better-auth`) for authentication, with **Cloudflare D1** (SQLite) as the database for all app data, including Better Auth's tables.
+
+Installation notes (from https://better-auth.com/docs/installation), adapted to this stack (`web/`, TanStack Start + React 19, Cloudflare Workers):
+
+- Install: `pnpm add better-auth` in `web/`.
+- Env (`.env`, never commit): `BETTER_AUTH_SECRET` (≥32 chars, high entropy; `openssl rand -base64 32`), `BETTER_AUTH_URL` (base URL, e.g. `http://localhost:3000`).
+- Server instance: `web/src/lib/auth.ts` exporting `auth` (`export const auth = betterAuth({...})`). Wire `database` to the D1 binding via a Better Auth D1/SQLite adapter (use `better-auth/minimal` with a DB adapter if bundle size matters).
+- Schema/tables: generate with `pnpm dlx auth@latest generate` (or create core schema manually); with Kysely the CLI can `migrate`. Apply generated SQL to D1 (`wrangler d1 execute ...` / D1 migrations) — Better Auth tables live in D1 too.
+- Handler: TanStack Start catch-all route `web/src/routes/api/auth/$.ts` forwarding GET/POST to `auth.handler(request)`.
+- Cookies: add `tanstackStartCookies()` from `better-auth/tanstack-start` as the **last** plugin in `plugins` so sign-in/sign-up cookies are set.
+- Client: `web/src/lib/auth-client.ts` with `createAuthClient` from `better-auth/react` (`baseURL` optional on same domain).
+- Methods: enable `emailAndPassword`, `socialProviders`, and optional plugins (passkey, username, magic link) as needed.
+- No login required to view map, read knowledge, read reviews, or report incorrect info (see `web/AGENTS.md`).
