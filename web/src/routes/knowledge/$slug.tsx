@@ -45,7 +45,7 @@ function ArticleDetail() {
         className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-medium no-underline"
       >
         <ArrowLeft size={18} aria-hidden />
-        Thư viện kiến thức ADHD
+        Thư viện kiến thức
       </Link>
 
       <Card role="article" className="p-5 sm:p-8">

@@ -88,6 +88,7 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 - Auth & data: Better Auth + Cloudflare D1 (`diemtua-db`) wired server/client/schema; see root `AGENTS.md`. Account UI still uses the demo localStorage store.
 - Recommended future stack (not yet installed): Storybook, next-intl.
 - Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
+- 2026-12-24: Kiến thức section renamed to **Kiến thức về đa dạng thần kinh** and its headline to **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx` desktop nav, mobile nav keeps short "Kiến thức", `Footer.tsx`, `routes/knowledge/index.tsx`, `routes/knowledge/$slug.tsx` back link).
 
 <!-- intent-skills:start -->
 ## Skill Loading

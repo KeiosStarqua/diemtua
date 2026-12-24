@@ -25,7 +25,7 @@ export default function Footer() {
               <Link to="/">Bản đồ hỗ trợ</Link>
             </li>
             <li>
-              <Link to="/knowledge">Kiến thức ADHD</Link>
+              <Link to="/knowledge">Kiến thức về đa dạng thần kinh</Link>
             </li>
             <li>
               <Link to="/community">Cộng đồng</Link>

@@ -14,7 +14,7 @@ import { useApp } from '../lib/store'
 
 const NAV = [
   { to: '/', label: 'Bản đồ', icon: Map },
-  { to: '/knowledge', label: 'Kiến thức', icon: BookOpen },
+  { to: '/knowledge', label: 'Kiến thức về đa dạng thần kinh', shortLabel: 'Kiến thức', icon: BookOpen },
   { to: '/community', label: 'Cộng đồng', icon: Users },
   { to: '/account', label: 'Tài khoản', icon: UserRound },
 ] as const
@@ -135,7 +135,7 @@ export default function Header() {
                 className="no-underline"
               >
                 <Icon size={20} aria-hidden />
-                {item.label}
+                {'shortLabel' in item ? item.shortLabel : item.label}
               </Link>
             </Button>
           )

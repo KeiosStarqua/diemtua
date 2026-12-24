@@ -39,10 +39,10 @@ function KnowledgeIndex() {
     <main className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6">
       <header className="mb-6 max-w-3xl">
         <p className="m-0 mb-2 text-xs font-semibold tracking-wide text-primary uppercase">
-          Kiến thức ADHD
+          Kiến thức về đa dạng thần kinh
         </p>
         <h1 className="mt-0 mb-3 text-[32px] leading-tight font-semibold text-ink">
-          Hiểu và đồng hành cùng trẻ ADHD
+          Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt
         </h1>
         <p className="m-0 text-base text-ink-soft">
           Nội dung dễ hiểu, phân biệt rõ nghiên cứu khoa học, hướng dẫn chuyên môn và trải
