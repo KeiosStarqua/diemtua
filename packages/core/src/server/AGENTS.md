@@ -11,10 +11,10 @@ Server-only application API logic mounted at `apps/web/src/routes/api/app/$.ts` 
 
 ## Local Contracts
 
-- Routes/actions: `saved` (login), `reviews` (login; pending by default; overall computed server-side), `contributions` (login; pending), `contributions/moderate` (admin), `reports` (public; location derived from server `LOCATIONS`), `verifications` (admin; upsert override).
+- Routes/actions: `saved` (login), `reviews` (login; pending by default; overall computed server-side), `contributions` (login; pending), `contributions/moderate` (admin), `reports` (public; location derived from server `LOCATIONS`), `users/role` (admin; updates `user.role`, rejects self-demotion with 400), `verifications` (admin; upsert override).
 - Validate every request body with the matching Zod schema from `packages/core/src/db/validation.ts`; reject unknown location IDs against `LOCATIONS` (`packages/core/src/data/locations.ts`).
 - Never trust client-supplied identity, role, author, status or timestamps; take them from the session or server clock.
-- Parents only see their own contributions/my reviews/saved data; admins additionally see all contributions, reports and can moderate/verify. Guests receive only published reviews and verification overrides.
+- Parents only see their own contributions/my reviews/saved data; admins additionally see all contributions, reports, users (id, name, email, role, createdAt only — never password) and can moderate/verify/manage roles. Guests receive only published reviews and verification overrides.
 - API responses must not leak internal fields (map rows explicitly to `packages/core/src/lib/app-types.ts` shapes).
 - Throw `HttpError(status, message)` for expected failures; route returns JSON `{ error }` with that status; unexpected errors log server-side and return 500 Vietnamese message.
 

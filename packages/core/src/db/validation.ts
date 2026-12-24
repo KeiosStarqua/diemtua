@@ -8,6 +8,12 @@ const categories = z
 
 export const verificationStatusSchema = z.enum(["verified", "unverified", "outdated"]);
 export const contributionStatusSchema = z.enum(["approved", "rejected"]);
+export const userRoleSchema = z.enum(["parent", "admin"]);
+
+export const setUserRoleSchema = z.object({
+  userId: z.string().trim().min(1, "Thiếu mã người dùng."),
+  role: userRoleSchema,
+});
 
 export const toggleSavedSchema = z.object({
   locationId,

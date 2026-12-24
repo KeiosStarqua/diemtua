@@ -8,12 +8,14 @@ import {
   report,
   review,
   savedLocation,
+  user,
 } from "../db/schema";
 import {
   createContributionSchema,
   createReportSchema,
   createReviewSchema,
   moderateContributionSchema,
+  setUserRoleSchema,
   setVerificationSchema,
   toggleSavedSchema,
 } from "../db/validation";
@@ -22,6 +24,7 @@ import type {
   AppState,
   AppUser,
   Contribution,
+  ManagedUser,
   Report,
   StoredReview,
   UserRole,
@@ -112,6 +115,16 @@ function mapReport(row: typeof report.$inferSelect): Report {
   };
 }
 
+function mapUser(row: typeof user.$inferSelect): ManagedUser {
+  return {
+    id: row.id,
+    name: row.name,
+    email: row.email,
+    role: row.role,
+    createdAt: row.createdAt.toISOString().slice(0, 10),
+  };
+}
+
 function assertLocation(locationId: string) {
   if (!LOCATION_IDS.has(locationId)) {
     throw new HttpError(400, "Địa điểm không tồn tại.");
@@ -138,11 +151,12 @@ export async function getAppState(request: Request): Promise<AppState> {
       myReviews: [],
       contributions: [],
       reports: [],
+      users: [],
       verificationOverrides,
     };
   }
 
-  const [saved, visibleReviews, myReviewRows, contributions, reportRows] = await Promise.all([
+  const [saved, visibleReviews, myReviewRows, contributions, reportRows, userRows] = await Promise.all([
     db
       .select({ locationId: savedLocation.locationId })
       .from(savedLocation)
@@ -167,6 +181,9 @@ export async function getAppState(request: Request): Promise<AppState> {
     currentUser.role === "admin"
       ? db.select().from(report).orderBy(desc(report.submittedAt))
       : Promise.resolve([] as (typeof report.$inferSelect)[]),
+    currentUser.role === "admin"
+      ? db.select().from(user).orderBy(desc(user.createdAt))
+      : Promise.resolve([] as (typeof user.$inferSelect)[]),
   ]);
 
   return {
@@ -176,6 +193,7 @@ export async function getAppState(request: Request): Promise<AppState> {
     myReviews: myReviewRows.map(mapReview),
     contributions: contributions.map(mapContribution),
     reports: reportRows.map(mapReport),
+    users: userRows.map(mapUser),
     verificationOverrides,
   };
 }
@@ -295,6 +313,20 @@ export async function handleAppAction(request: Request): Promise<Response> {
           submittedAt: now,
           userId: currentUser?.id ?? null,
         });
+        return Response.json({ ok: true });
+      }
+
+      case "users/role": {
+        const admin = requireAdmin(currentUser);
+        const input = await parseBody(request, setUserRoleSchema);
+        if (input.userId === admin.id && input.role !== "admin") {
+          throw new HttpError(400, "Bạn không thể tự hạ quyền quản trị của mình.");
+        }
+        const result = await db
+          .update(user)
+          .set({ role: input.role, updatedAt: now })
+          .where(eq(user.id, input.userId));
+        if (result.meta.changes === 0) throw new HttpError(404, "Không tìm thấy người dùng.");
         return Response.json({ ok: true });
       }
 

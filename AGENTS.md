@@ -197,7 +197,7 @@ All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a5
 ## Child DOX Index
 
 - `apps/web/AGENTS.md` — web app: product rules, design system, layout, trust/safety, routes and current implementation status (includes `apps/web/README.md` as the design doc)
-- `apps/admin/AGENTS.md` — admin app: separate TanStack Start Worker (`diemtua-admin`) for moderation, verification and reports
+- `apps/admin/AGENTS.md` — admin app: separate TanStack Start Worker (`diemtua-admin`) for moderation, verification, reports and user role management
 - `apps/backend/AGENTS.md` — Hono OpenAPI backend (Worker `diemtua-api` + Node/SQLite self-host): routes, auth, runtime neutrality, Docker Compose
 - `packages/AGENTS.md` — shared workspace packages (design tokens, UI, core)
 - `packages/core/AGENTS.md` — shared Drizzle schema/validation, Better Auth, app API state/actions, static locations; links child docs

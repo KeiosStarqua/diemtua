@@ -49,6 +49,7 @@ const EMPTY_STATE: AppState = {
   myReviews: [],
   contributions: [],
   reports: [],
+  users: [],
   verificationOverrides: {},
 };
 

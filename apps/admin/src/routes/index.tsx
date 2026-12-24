@@ -8,12 +8,17 @@ import {
   MapPin,
   ShieldCheck,
   SignOut,
+  UsersThree,
   WarningCircle,
   XCircle,
 } from '@phosphor-icons/react'
 import { authClient } from '@diemtua/core/auth-client'
 import { LOCATIONS } from '@diemtua/core/data/locations'
-import type { AppState, Contribution } from '@diemtua/core/lib/app-types'
+import type {
+  AppState,
+  Contribution,
+  ManagedUser,
+} from '@diemtua/core/lib/app-types'
 import {
   CATEGORIES,
   VERIFICATION,
@@ -23,6 +28,7 @@ import { formatDate } from '@diemtua/core/lib/geo'
 import {
   fetchState,
   moderateContribution,
+  setUserRole,
   setVerification,
 } from '../lib/api'
 
@@ -229,6 +235,7 @@ function AdminPage() {
   } | null>(null)
   const [moderationBusy, setModerationBusy] = useState<string | null>(null)
   const [verificationBusy, setVerificationBusy] = useState<string | null>(null)
+  const [userBusy, setUserBusy] = useState<string | null>(null)
 
   const refresh = useCallback(async () => {
     try {
@@ -321,6 +328,36 @@ function AdminPage() {
       })
     } finally {
       setVerificationBusy(null)
+    }
+  }
+
+  async function handleUserRole(
+    target: ManagedUser,
+    role: 'parent' | 'admin',
+  ) {
+    if (userBusy) return
+    setUserBusy(target.id)
+    setFeedback(null)
+    try {
+      await setUserRole(target.id, role)
+      await refresh()
+      setFeedback({
+        tone: 'success',
+        message:
+          role === 'admin'
+            ? `Đã cấp quyền quản trị cho ${target.email}.`
+            : `Đã hạ ${target.email} xuống tài khoản phụ huynh.`,
+      })
+    } catch (error) {
+      setFeedback({
+        tone: 'error',
+        message: errorMessage(
+          error,
+          `Không cập nhật được vai trò của ${target.email}. Vui lòng thử lại.`,
+        ),
+      })
+    } finally {
+      setUserBusy(null)
     }
   }
 
@@ -428,7 +465,7 @@ function AdminPage() {
                 Quản trị Đồng Hành
               </p>
               <p className="m-0 text-sm text-ink-soft">
-                Kiểm duyệt nội dung, xác minh địa điểm và báo cáo cộng đồng
+                Kiểm duyệt nội dung, xác minh địa điểm, báo cáo và người dùng
               </p>
             </div>
           </div>
@@ -468,6 +505,9 @@ function AdminPage() {
           </a>
           <a href="#reports" className={SECONDARY_BTN}>
             Báo cáo thông tin sai ({state.reports.length})
+          </a>
+          <a href="#users" className={SECONDARY_BTN}>
+            Người dùng ({state.users.length})
           </a>
         </nav>
 
@@ -785,6 +825,138 @@ function AdminPage() {
             )}
           </div>
         </section>
+        <section
+          id="users"
+          aria-labelledby="users-heading"
+          className="rounded-card border border-line bg-surface"
+        >
+          <header className="border-b border-line px-5 py-4 sm:px-6">
+            <h2
+              id="users-heading"
+              className="m-0 flex flex-wrap items-baseline gap-x-2 text-xl font-semibold text-ink"
+            >
+              <UsersThree
+                size={20}
+                className="shrink-0 self-center text-primary"
+                aria-hidden
+              />
+              Người dùng
+              <span className="text-sm font-normal text-ink-soft">
+                ({state.users.length})
+              </span>
+            </h2>
+            <p className="m-0 mt-1 max-w-prose text-sm text-ink-soft">
+              Cấp hoặc thu hồi quyền quản trị viên. Tài khoản của bạn không thể tự hạ
+              quyền để tránh mất quyền truy cập.
+            </p>
+          </header>
+          <div className="p-5 sm:p-6">
+            {state.users.length === 0 ? (
+              <p className="m-0 text-sm text-ink-soft">Chưa có người dùng nào.</p>
+            ) : (
+              <div className="overflow-x-auto rounded-btn border border-line">
+                <table className="w-full border-collapse text-left text-sm">
+                  <caption className="sr-only">Danh sách người dùng</caption>
+                  <thead className="bg-surface-muted text-ink-soft">
+                    <tr>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        Người dùng
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        Vai trò
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        Ngày tạo
+                      </th>
+                      <th scope="col" className="px-4 py-3 font-medium">
+                        Thao tác
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {state.users.map((account) => {
+                      const isSelf = account.id === state.user?.id
+                      const busy = userBusy === account.id
+                      return (
+                        <tr key={account.id} className="align-top">
+                          <td className="px-4 py-3">
+                            <p className="m-0 font-medium break-words text-ink">
+                              {account.name}
+                            </p>
+                            <p className="m-0 text-ink-soft break-words">
+                              {account.email}
+                            </p>
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-ink">
+                            {account.role === 'admin'
+                              ? 'Quản trị viên'
+                              : 'Phụ huynh'}
+                            {isSelf && (
+                              <span className="ml-1 text-xs text-ink-muted">
+                                (bạn)
+                              </span>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap text-ink-soft">
+                            {formatDate(account.createdAt)}
+                          </td>
+                          <td className="px-4 py-3">
+                            {isSelf ? (
+                              <span className="text-xs text-ink-muted">
+                                Không thể tự đổi vai trò
+                              </span>
+                            ) : account.role === 'admin' ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void handleUserRole(account, 'parent')
+                                }
+                                disabled={userBusy !== null}
+                                className={DANGER_BTN}
+                                aria-label={`Hạ quyền quản trị của ${account.email}`}
+                              >
+                                {busy ? (
+                                  <CircleNotch
+                                    size={16}
+                                    className="animate-spin"
+                                    aria-hidden
+                                  />
+                                ) : (
+                                  <ShieldCheck size={16} aria-hidden />
+                                )}
+                                Hạ quyền
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => void handleUserRole(account, 'admin')}
+                                disabled={userBusy !== null}
+                                className={PRIMARY_BTN}
+                                aria-label={`Cấp quyền quản trị cho ${account.email}`}
+                              >
+                                {busy ? (
+                                  <CircleNotch
+                                    size={16}
+                                    className="animate-spin"
+                                    aria-hidden
+                                  />
+                                ) : (
+                                  <ShieldCheck size={16} aria-hidden />
+                                )}
+                                Cấp quyền quản trị
+                              </button>
+                            )}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </section>
+
       </main>
     </div>
   )

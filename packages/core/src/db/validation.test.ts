@@ -4,6 +4,7 @@ import {
   createContributionSchema,
   createReportSchema,
   createReviewSchema,
+  setUserRoleSchema,
   setVerificationSchema,
 } from "./validation";
 
@@ -63,6 +64,13 @@ describe("database input validation", () => {
         locationId: "anh-duong",
         status: "unknown",
       }).success,
+    ).toBe(false);
+
+    expect(
+      setUserRoleSchema.safeParse({ userId: "user-1", role: "admin" }).success,
+    ).toBe(true);
+    expect(
+      setUserRoleSchema.safeParse({ userId: "user-1", role: "owner" }).success,
     ).toBe(false);
   });
 });

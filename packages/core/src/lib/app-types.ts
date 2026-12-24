@@ -10,6 +10,14 @@ export type AppUser = {
   role: UserRole;
 };
 
+export type ManagedUser = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  createdAt: string;
+};
+
 export type StoredReview = Review & {
   userId?: string;
   status: "pending" | "published";
@@ -54,5 +62,6 @@ export type AppState = {
   myReviews: StoredReview[];
   contributions: Contribution[];
   reports: Report[];
+  users: ManagedUser[];
   verificationOverrides: Record<string, VerificationStatus>;
 };

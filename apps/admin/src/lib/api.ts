@@ -37,3 +37,13 @@ export async function setVerification(
     body: JSON.stringify({ locationId, status }),
   });
 }
+
+export async function setUserRole(
+  userId: string,
+  role: "parent" | "admin",
+): Promise<void> {
+  await request("/api/app/users/role", {
+    method: "POST",
+    body: JSON.stringify({ userId, role }),
+  });
+}
