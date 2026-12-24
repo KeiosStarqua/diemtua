@@ -10,7 +10,7 @@ Website is a **location-first** platform for parents of children with ADHD / spe
 ### Information architecture (3 branches)
 
 1. **Bản đồ hỗ trợ** — Đơn vị y khoa · Đơn vị lượng giá · Giáo dục đặc biệt · Chi tiết cơ sở
-2. **Kiến thức ADHD** — Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu
+2. **Kiến thức về đa dạng thần kinh** — Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu
 3. **Cộng đồng** — Đánh giá cơ sở · Chia sẻ trải nghiệm · Đề xuất địa điểm · Báo cáo thông tin sai
 
 Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · Đánh giá của tôi · Đóng góp của tôi.

@@ -39,7 +39,7 @@ Website có ba nhánh chính:
 | --- | --- |
 | **Trang chủ** | Tìm kiếm sự hỗ trợ phù hợp cho con |
 | **Bản đồ hỗ trợ** | Đơn vị y khoa · Đơn vị lượng giá · Giáo dục đặc biệt · Chi tiết cơ sở |
-| **Kiến thức ADHD** | Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu |
+| **Kiến thức về đa dạng thần kinh** | Tìm hiểu ADHD · Nghiên cứu khoa học · Hướng dẫn phụ huynh · Thư viện tài liệu |
 | **Cộng đồng** | Đánh giá cơ sở · Chia sẻ trải nghiệm · Đề xuất địa điểm · Báo cáo thông tin sai |
 
 **Tài khoản phụ huynh:** Đăng nhập · Địa điểm đã lưu · Đánh giá của tôi · Đóng góp của tôi.
