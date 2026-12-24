@@ -1,9 +1,12 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import {
   Bookmark,
   BookmarkCheck,
   Clock,
+  LoaderCircle,
   MapPin,
+  MapPinned,
   Navigation,
 } from 'lucide-react'
 import type { Location } from '../data/locations'
@@ -33,29 +36,54 @@ export default function LocationCard({
   onSelect,
 }: Props) {
   const { savedIds, toggleSaved, verificationOverrides } = useApp()
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const saved = savedIds.includes(location.id)
   const verification = verificationOverrides[location.id] ?? location.verification
   const rating = aggregateRating(location.reviews)
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`
 
+  async function handleToggleSaved() {
+    if (saving) return
+    setSaving(true)
+    setSaveError('')
+    try {
+      await toggleSaved(location.id)
+    } catch {
+      setSaveError('Không lưu được địa điểm. Vui lòng thử lại.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   return (
     <Card
       role="article"
-      className={`cursor-pointer p-4 transition hover:border-primary ${
-        selected ? 'border-primary ring-2 ring-primary/25' : ''
+      aria-labelledby={`location-${location.id}-name`}
+      aria-current={selected ? 'true' : undefined}
+      className={`p-4 transition ${onSelect ? 'cursor-pointer' : ''} hover:border-primary focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/25 ${
+        selected ? 'border-primary bg-primary-soft/20 ring-2 ring-primary/25' : ''
       }`}
       onClick={() => onSelect?.(location.id)}
-      aria-current={selected ? 'true' : undefined}
     >
       <div className="mb-2 flex flex-wrap items-center gap-1.5">
         {location.categories.map((category) => (
           <CategoryBadge key={category} category={category} />
         ))}
         <VerificationBadge status={verification} />
+        {selected && (
+          <span className="inline-flex items-center gap-1 text-sm font-medium text-primary">
+            <MapPinned size={14} aria-hidden />
+            Đang chọn trên bản đồ
+          </span>
+        )}
       </div>
 
-      <div className="flex items-start justify-between gap-2">
-        <h3 className="m-0 text-base font-semibold leading-snug text-ink">
+      <div className="flex items-start justify-between gap-1">
+        <h2
+          id={`location-${location.id}-name`}
+          className="m-0 min-w-0 flex-1 text-base leading-snug font-semibold break-words text-ink"
+        >
           <Link
             to="/locations/$locationId"
             params={{ locationId: location.id }}
@@ -64,34 +92,67 @@ export default function LocationCard({
           >
             {location.name}
           </Link>
-        </h3>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="-mt-1 shrink-0 text-ink-soft hover:text-primary"
-          aria-label={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
-          aria-pressed={saved}
-          title={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
-          onClick={(event) => {
-            event.stopPropagation()
-            toggleSaved(location.id)
-          }}
-        >
-          {saved ? (
-            <BookmarkCheck size={20} aria-hidden />
-          ) : (
-            <Bookmark size={20} aria-hidden />
+        </h2>
+        <div className="flex shrink-0 items-start">
+          {onSelect && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="-mt-1 shrink-0 text-ink-soft hover:text-primary"
+              aria-label={`Xem ${location.name} trên bản đồ`}
+              title="Xem trên bản đồ"
+              onClick={(event) => {
+                event.stopPropagation()
+                onSelect(location.id)
+              }}
+            >
+              <MapPinned size={20} aria-hidden />
+            </Button>
           )}
-        </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className={`-mt-1 shrink-0 hover:text-primary ${
+              saved ? 'text-primary' : 'text-ink-soft'
+            }`}
+            aria-label={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
+            aria-pressed={saved}
+            aria-busy={saving}
+            title={saved ? 'Bỏ lưu địa điểm' : 'Lưu địa điểm'}
+            disabled={saving}
+            onClick={(event) => {
+              event.stopPropagation()
+              void handleToggleSaved()
+            }}
+          >
+            {saving ? (
+              <LoaderCircle className="animate-spin" aria-hidden />
+            ) : saved ? (
+              <BookmarkCheck size={20} aria-hidden />
+            ) : (
+              <Bookmark size={20} aria-hidden />
+            )}
+          </Button>
+        </div>
       </div>
 
-      <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
+      {saveError && (
+        <p role="alert" className="mt-1.5 mb-0 text-sm text-error">
+          {saveError}
+        </p>
+      )}
+
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-soft">
         {rating !== null ? (
           <>
             <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
-              <Stars value={rating} />
-              {rating.toFixed(1).replace('.', ',')}
+              <Stars
+                value={rating}
+                label={`Điểm đánh giá trung bình ${rating.toFixed(1).replace('.', ',')} trên 5 sao`}
+              />
+              <span aria-hidden>{rating.toFixed(1).replace('.', ',')}</span>
             </span>
             <span>({location.reviews.length} đánh giá)</span>
           </>
@@ -100,7 +161,7 @@ export default function LocationCard({
         )}
         <span aria-hidden>·</span>
         <span className="inline-flex items-center gap-1">
-          <MapPin size={14} aria-hidden />
+          <MapPin size={14} aria-hidden className="shrink-0" />
           {location.district}
         </span>
         {distanceKm !== undefined && (
@@ -111,22 +172,29 @@ export default function LocationCard({
         )}
       </div>
 
-      <p className="mt-2 mb-0 text-sm text-ink-soft">{location.address}</p>
-      <p className="mt-1 mb-0 flex items-center gap-1.5 text-sm text-ink-soft">
-        <Clock size={14} aria-hidden />
-        <span className="sr-only">Giờ làm việc: </span>
-        {location.hours}
+      <p className="mt-2 mb-0 text-sm leading-relaxed break-words text-ink-soft">
+        {location.address}
+      </p>
+      <p className="mt-1 mb-0 flex items-start gap-1.5 text-sm text-ink-soft">
+        <Clock size={14} aria-hidden className="mt-0.5 shrink-0" />
+        <span>
+          <span className="sr-only">Giờ làm việc: </span>
+          {location.hours}
+        </span>
       </p>
       <p className="mt-1 mb-0 text-sm text-ink-soft">
         Độ tuổi hỗ trợ: {location.ageLabel}
       </p>
 
-      <ul className="mt-3 flex list-none flex-wrap gap-1.5 p-0">
+      <ul
+        aria-label="Dịch vụ hỗ trợ"
+        className="mt-3 flex list-none flex-wrap gap-1.5 p-0"
+      >
         {location.services.slice(0, 3).map((service) => (
-          <li key={service}>
+          <li key={service} className="max-w-full">
             <Badge
               variant="secondary"
-              className="bg-background px-2.5 py-1 text-xs font-normal text-ink-soft"
+              className="max-w-full bg-background px-2.5 py-1 text-sm leading-snug font-normal whitespace-normal text-ink-soft"
             >
               {service}
             </Badge>
@@ -136,7 +204,7 @@ export default function LocationCard({
           <li>
             <Badge
               variant="secondary"
-              className="bg-background px-2.5 py-1 text-xs font-normal text-ink-soft"
+              className="bg-background px-2.5 py-1 text-sm font-normal text-ink-soft"
             >
               +{location.services.length - 3}
             </Badge>
@@ -148,7 +216,7 @@ export default function LocationCard({
         className="mt-4 flex flex-wrap gap-2"
         onClick={(event) => event.stopPropagation()}
       >
-        <Button asChild className="flex-1 basis-32 text-sm">
+        <Button asChild className="min-h-11 flex-1 basis-32 text-sm">
           <Link
             to="/locations/$locationId"
             params={{ locationId: location.id }}
@@ -157,7 +225,7 @@ export default function LocationCard({
             Xem chi tiết
           </Link>
         </Button>
-        <Button asChild variant="outline" className="text-sm">
+        <Button asChild variant="outline" className="min-h-11 text-sm">
           <a
             href={directionsUrl}
             target="_blank"

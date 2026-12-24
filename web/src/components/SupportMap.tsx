@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import type { Map as MapLibreMap, Marker } from 'maplibre-gl'
+import { LoaderCircle, MapPinOff } from 'lucide-react'
 import { CATEGORIES } from '../lib/categories'
 import { OSM_STYLE } from '../lib/mapStyle'
 import type { LatLng, Bounds } from '../lib/geo'
@@ -121,7 +122,8 @@ export default function SupportMap({
       el.type = 'button'
       el.className = 'map-marker'
       el.dataset.categories = loc.categories.join(',')
-      el.dataset.selected = String(loc.id === selectedId)
+      el.dataset.selected = 'false'
+      el.setAttribute('aria-pressed', 'false')
       el.style.backgroundColor = config.color
       el.textContent = config.glyph
       const categoryLabel = loc.categories
@@ -139,13 +141,16 @@ export default function SupportMap({
         .addTo(map)
       markersRef.current.set(loc.id, marker)
     })
-  }, [locations, ready, selectedId])
+    // Không phụ thuộc selectedId để không dựng lại marker (và mất focus) mỗi lần chọn.
+  }, [locations, ready])
 
   useEffect(() => {
     if (!ready) return
     markersRef.current.forEach((marker, id) => {
       const el = marker.getElement()
-      el.dataset.selected = String(id === selectedId)
+      const isSelected = id === selectedId
+      el.dataset.selected = String(isSelected)
+      el.setAttribute('aria-pressed', String(isSelected))
     })
     if (!selectedId) return
     if (skipFlyRef.current === selectedId) {
@@ -173,14 +178,16 @@ export default function SupportMap({
     if (!userPos) return
 
     const el = document.createElement('div')
+    el.setAttribute('role', 'img')
+    el.setAttribute('aria-label', 'Vị trí của bạn')
+    el.title = 'Vị trí của bạn'
     el.style.width = '18px'
     el.style.height = '18px'
     el.style.borderRadius = '999px'
-    el.style.background = '#176B60'
-    el.style.border = '3px solid #fff'
-    el.style.boxShadow = '0 0 0 6px rgba(23,107,96,0.2)'
-    el.setAttribute('aria-label', 'Vị trí của bạn')
-    el.title = 'Vị trí của bạn'
+    el.style.background = 'var(--color-primary)'
+    el.style.border = '3px solid var(--color-surface)'
+    el.style.boxShadow =
+      '0 0 0 6px color-mix(in srgb, var(--color-primary) 20%, transparent), 0 1px 4px rgba(32, 49, 46, 0.35)'
     userMarkerRef.current = new maplibregl.Marker({ element: el })
       .setLngLat([userPos.lng, userPos.lat])
       .addTo(map)
@@ -188,7 +195,7 @@ export default function SupportMap({
   }, [userPos, ready])
 
   return (
-    <div className="relative h-full w-full bg-primary-soft">
+    <div className="relative h-full w-full bg-[var(--color-map-background)]">
       <div
         ref={containerRef}
         className="h-full w-full"
@@ -196,14 +203,32 @@ export default function SupportMap({
         aria-label="Bản đồ các đơn vị hỗ trợ"
       />
       {!ready && !error && (
-        <div className="pointer-events-none absolute inset-0 grid place-items-center bg-primary-soft text-sm text-ink-soft">
-          Đang tải bản đồ…
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none absolute inset-0 grid place-items-center bg-[var(--color-map-background)] text-sm text-ink-soft"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full bg-surface/90 px-4 py-2 shadow-sm">
+            <LoaderCircle size={18} aria-hidden className="animate-spin" />
+            Đang tải bản đồ…
+          </span>
         </div>
       )}
       {error && (
-        <div className="absolute inset-0 grid place-items-center p-6 text-center text-sm text-ink-soft">
-          Không thể tải bản đồ tương tác trong trình duyệt này. Danh sách cơ
-          sở bên cạnh vẫn đầy đủ thông tin.
+        <div
+          role="alert"
+          className="absolute inset-0 grid place-items-center bg-[var(--color-map-background)] p-6 text-center"
+        >
+          <div className="max-w-sm rounded-card border border-line bg-surface p-5 shadow-sm">
+            <MapPinOff size={24} aria-hidden className="mx-auto mb-2 text-ink-soft" />
+            <p className="m-0 mb-1 font-semibold text-ink">
+              Không thể tải bản đồ tương tác
+            </p>
+            <p className="m-0 text-sm leading-relaxed text-ink-soft">
+              Trình duyệt này chưa hỗ trợ bản đồ. Bạn vẫn xem được đầy đủ danh sách cơ sở
+              và thông tin chi tiết.
+            </p>
+          </div>
         </div>
       )}
     </div>
