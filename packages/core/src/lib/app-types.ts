@@ -1,4 +1,4 @@
-import type { Review, ReviewMetrics } from "../data/locations";
+import type { Review, ReviewMetrics, Location } from "../data/locations";
 import type { Category, VerificationStatus } from "./categories";
 
 import type { Article } from "./knowledge";
@@ -59,6 +59,7 @@ export type ReviewInput = {
 
 export type AppState = {
   user: AppUser | null;
+  locations: Location[];
   savedIds: string[];
   reviews: StoredReview[];
   myReviews: StoredReview[];

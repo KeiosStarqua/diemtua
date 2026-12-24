@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CircleNotch, MapPin } from "@phosphor-icons/react";
-import { LOCATIONS } from "@diemtua/core/data/locations";
 import { VERIFICATION, type VerificationStatus } from "@diemtua/core/lib/categories";
 import { useAdmin } from "../lib/admin-context";
 import { setVerification } from "../lib/api";
@@ -53,11 +52,11 @@ function VerificationPage() {
       id="verification"
       title="Xác minh địa điểm"
       icon={MapPin}
-      count={LOCATIONS.length}
+      count={state.locations.length}
       description="Cập nhật trạng thái xác minh cho từng địa điểm. Thay đổi hiển thị trên bản đồ, thẻ cơ sở và trang chi tiết. “Đã xác minh” không đồng nghĩa chứng nhận chất lượng điều trị."
     >
       <ul className="m-0 list-none divide-y divide-line rounded-btn border border-line p-0">
-        {LOCATIONS.map((location) => {
+        {state.locations.map((location) => {
           const current =
             state.verificationOverrides[location.id] ?? location.verification;
           const busy = verificationBusy === location.id;

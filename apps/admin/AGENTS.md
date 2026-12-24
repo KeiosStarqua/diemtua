@@ -10,6 +10,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - `src/routes/_admin.index.tsx` — overview page (`/`) with counts and links to each admin section
 - `src/routes/_admin.moderation.tsx` — `/moderation` content moderation queue
 - `src/routes/_admin.knowledge.tsx` — `/knowledge` knowledge library CRUD (create, edit, delete articles with kind/category/author/reviewer/dates/references/sections; slug read-only when editing)
+- `src/routes/_admin.locations.tsx` — `/locations` map location CRUD (create/edit/delete, categories, coordinates, ages, verification status, services, support needs, professionals)
 - `src/routes/_admin.verification.tsx` — `/verification` location verification statuses
 - `src/routes/_admin.reports.tsx` — `/reports` community reports table
 - `src/routes/_admin.users.tsx` — `/users` user CRUD (create, edit name/email/role/password, delete, quick role toggle)
@@ -18,7 +19,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - `src/routes/api/app/$.ts` — shared app API handler from `@diemtua/core/server/app`
 - `src/lib/admin-context.tsx` — `AdminContext`/`useAdmin` shared by authenticated pages
 - `src/lib/ui.tsx` — shared admin button/input classes, feedback banner, status badge and `Panel` layout
-- `src/lib/api.ts` — fetch client for `/api/app/state`, `contributions/moderate`, `verifications`, `articles/save`, `articles/delete`, `users/role`, `users/create`, `users/update`, `users/delete`
+- `src/lib/api.ts` — fetch client for `/api/app/state`, `contributions/moderate`, `verifications`, `articles/save`, `articles/delete`, `locations/save`, `locations/delete`, `users/role`, `users/create`, `users/update`, `users/delete`
 - `src/styles.css` — admin-only Tailwind v4 entry mapping `@diemtua/design-tokens` tokens; Phosphor icons (`@phosphor-icons/react`)
 - `cloudflare.config.ts` — Worker `diemtua-admin` bound to DiemTua account, D1 `diemtua-db`, and its own `BETTER_AUTH_URL` (`http://localhost:3001` dev / `https://admin.diemtua.taquangkhoi.com` prod; `TRUSTED_ORIGINS` also allows the `diemtua-admin.diemtua.workers.dev` alias)
 
@@ -30,7 +31,7 @@ Separate TanStack Start + React 19 + TypeScript + Tailwind CSS v4 admin app (Wor
 - Vietnamese copy, WCAG 2.2 AA, 44px touch targets, Phosphor icons only, Warm Minimalism tokens from `@diemtua/design-tokens`; UI must not rely on color alone.
 - `/knowledge` saves articles via `articles/save` (upsert by slug; slug editable only when creating, delete with inline confirmation); articles appear publicly on web `/knowledge` immediately after save.
 - Every mutation validates server-side through shared Zod schemas; no DB credentials or service logic in components.
-- Admin routes live under the `_admin` pathless layout (`/`, `/moderation`, `/knowledge`, `/verification`, `/reports`, `/users`, `/account`); authenticated pages use `useAdmin()` from `src/lib/admin-context.tsx` for state/refresh/feedback. Add new features as child routes under `_admin`, not in the layout.
+- Admin routes live under the `_admin` pathless layout (`/`, `/moderation`, `/knowledge`, `/locations`, `/verification`, `/reports`, `/users`, `/account`); authenticated pages use `useAdmin()` from `src/lib/admin-context.tsx` for state/refresh/feedback. Add new features as child routes under `_admin`, not in the layout.
 - Run `pnpm generate-routes` after adding/renaming routes. `#/*` import alias maps to `src/*`; shared code comes from `@diemtua/core/*`.
 - Deploy with `cd apps/admin && pnpm deploy` or root `just deploy-admin`; verify `https://admin.diemtua.taquangkhoi.com` (custom domain via `hosting/diemtua-domain-proxy`; `https://diemtua-admin.diemtua.workers.dev` still works).
 

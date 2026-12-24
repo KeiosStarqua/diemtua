@@ -37,13 +37,16 @@ export default function LocationCard({
   selected = false,
   onSelect,
 }: Props) {
-  const { savedIds, toggleSaved, verificationOverrides } = useApp()
+  const { savedIds, toggleSaved, verificationOverrides, reviews } = useApp()
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
   const saved = savedIds.includes(location.id)
   const verification = verificationOverrides[location.id] ?? location.verification
   const verificationInfo = VERIFICATION[verification]
-  const rating = aggregateRating(location.reviews)
+  const locationReviews = reviews.filter(
+    (review) => review.locationId === location.id && review.status !== 'pending',
+  )
+  const rating = aggregateRating(locationReviews)
   const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${location.lat},${location.lng}`
 
   async function handleToggleSaved() {
@@ -169,7 +172,7 @@ export default function LocationCard({
               />
               <span aria-hidden>{rating.toFixed(1).replace('.', ',')}</span>
             </span>
-            <span>({location.reviews.length} đánh giá)</span>
+            <span>({locationReviews.length} đánh giá)</span>
           </>
         ) : (
           <span>Chưa có đánh giá</span>

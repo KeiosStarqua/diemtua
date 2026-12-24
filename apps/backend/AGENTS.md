@@ -21,7 +21,7 @@ Independent Hono API for Diem Tua (Worker `diemtua-api`, package `backend`). Exp
 - Auth uses `createAuth` from `@diemtua/core/auth/create` (no TanStack cookie plugin); Better Auth mounts at `/api/auth/*` via `runtime.auth.handler(c.req.raw)`.
 - Session/role come from `auth.api.getSession`; admin routes call `requireAdmin` server-side. Never trust client role/identity/timestamps/authors/status.
 - Validation reuses `@diemtua/core/db/validation` schemas; schema/table definitions come from `@diemtua/core/db/schema` (do not duplicate). New validation fields belong in core.
-- Public location data is static `@diemtua/core/data/locations`; dynamic verification overrides come from `locationVerification`; public reviews only return `status = "published"`. Hidden/internal fields (`reviews` array from static data, user id on reviews) must not leak.
+- Public location data comes from the D1 `location` table; dynamic verification overrides come from `locationVerification`; public reviews only return `status = "published"`. Hidden/internal fields (user id on reviews) must not leak.
 - Responses: `{ data }` for single/mutation, `{ data, next_cursor }` for lists, `{ error, issues? }` for errors. Keep Vietnamese error messages consistent with core.
 - Cross-origin: explicit CORS origin from `CORS_ORIGINS` with `credentials: true`; same origins go to Better Auth `trustedOrigins`. No wildcard with credentials.
 - Runtime neutrality: `src/app.ts` and `src/schemas.ts` must not import `cloudflare:workers` or Node-only modules; only `worker.ts` / `node.ts` are runtime-specific. DB updates must not rely on D1-only `meta.changes` (better-sqlite3 differs).

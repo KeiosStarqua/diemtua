@@ -39,7 +39,6 @@ import {
   TabsTrigger,
 } from '../components/arc/tabs/tabs'
 import { useToastStack } from '../components/arc/toast-stack/toast-stack'
-import { LOCATIONS } from '@diemtua/core/data/locations'
 import { formatDate } from '@diemtua/core/lib/geo'
 import { authClient } from '@diemtua/core/auth-client'
 import { useApp, type Contribution, type UserRole } from '../lib/store'
@@ -129,6 +128,7 @@ function Account() {
     savedIds,
     myReviews,
     contributions,
+    locations,
   } = useApp()
   const { toast } = useToastStack()
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
@@ -369,7 +369,7 @@ function Account() {
     )
   }
 
-  const savedLocations = LOCATIONS.filter((location) => savedIds.includes(location.id))
+  const savedLocations = locations.filter((location) => savedIds.includes(location.id))
 
   const notifications: NotificationItem[] = []
   for (const item of contributions) {
@@ -387,7 +387,7 @@ function Account() {
   for (const review of myReviews) {
     const id = `review:${review.id}`
     if (dismissedNotificationIds.has(id)) continue
-    const location = LOCATIONS.find((loc) => loc.id === review.locationId)
+    const location = locations.find((loc) => loc.id === review.locationId)
     notifications.push({
       id,
       title:
@@ -532,7 +532,7 @@ function Account() {
           ) : (
             <ul className="m-0 list-none divide-y divide-line rounded-card border border-line bg-card p-0">
               {myReviews.map((review) => {
-                const location = LOCATIONS.find((loc) => loc.id === review.locationId)
+                const location = locations.find((loc) => loc.id === review.locationId)
                 return (
                   <li key={review.id} className="p-4">
                     <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">

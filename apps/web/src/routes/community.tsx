@@ -10,7 +10,6 @@ import {
 } from 'lucide-react'
 import LocationPickerMap from '../components/LocationPickerMap'
 import { Stars } from '../components/ui'
-import { LOCATIONS } from '@diemtua/core/data/locations'
 import {
   CATEGORIES,
   CATEGORY_ORDER,
@@ -89,7 +88,7 @@ const EMPTY_DRAFT: Draft = {
 }
 
 export default function Community() {
-  const { user, addContribution } = useApp()
+  const { user, addContribution, locations, reviews } = useApp()
   const { toast } = useToastStack()
   const [step, setStep] = useState(1)
   const [error, setError] = useState('')
@@ -102,12 +101,8 @@ export default function Community() {
   const stepHeadingRef = useRef<HTMLLegendElement>(null)
   const shouldFocusStepRef = useRef(false)
 
-  const recentReviews = LOCATIONS.flatMap((location) =>
-    location.reviews.map((review) => ({
-      ...review,
-      locationName: location.name,
-    })),
-  )
+  const recentReviews = reviews
+    .filter((review) => review.status !== 'pending')
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 3)
 
@@ -671,7 +666,7 @@ export default function Community() {
             </h2>
             <ul className="m-0 list-none space-y-4 p-0">
               {recentReviews.map((review) => {
-                const location = LOCATIONS.find((loc) => loc.id === review.locationId)
+                const location = locations.find((loc) => loc.id === review.locationId)
                 return (
                   <li key={review.id} className="border-b border-line pb-4 last:border-0 last:pb-0">
                     <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-ink-soft">

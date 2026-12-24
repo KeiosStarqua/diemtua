@@ -14,7 +14,6 @@ import { Badge } from './ui/badge'
 import { Button } from './ui/button'
 import { useApp } from '../lib/store'
 import { authClient } from '@diemtua/core/auth-client'
-import { LOCATIONS } from '@diemtua/core/data/locations'
 import { CATEGORIES } from '@diemtua/core/lib/categories'
 import { CommandPalette, type CommandItem } from './arc/command-palette/command-palette'
 import { Dialog, DialogContent } from './arc/dialog/dialog'
@@ -30,7 +29,7 @@ const NAV = [
 ] as const
 
 export default function Header() {
-  const { user, savedIds, refresh, articles } = useApp()
+  const { user, savedIds, refresh, articles, locations } = useApp()
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const [paletteOpen, setPaletteOpen] = useState(false)
@@ -57,7 +56,7 @@ export default function Header() {
       { id: 'page-community', label: 'Cộng đồng', group: 'Trang', icon: <Users size={16} />, keywords: ['community', 'đóng góp', 'báo cáo'] },
       { id: 'page-account', label: 'Tài khoản phụ huynh', group: 'Trang', icon: <UserRound size={16} />, keywords: ['account', 'đăng nhập', 'đã lưu'] },
     ]
-    const locations: CommandItem[] = LOCATIONS.map((location) => ({
+    const locationItems: CommandItem[] = locations.map((location) => ({
       id: `location-${location.id}`,
       label: location.name,
       description: `${location.address} · ${location.categories.map((category) => CATEGORIES[category].label).join(', ')}`,
@@ -73,8 +72,8 @@ export default function Header() {
       icon: <BookOpen size={16} />,
       keywords: [article.summary, article.category],
     }))
-    return [...pages, ...locations, ...articleItems]
-  }, [articles])
+    return [...pages, ...locationItems, ...articleItems]
+  }, [articles, locations])
 
   async function handleSignOut() {
     if (signingOut) return

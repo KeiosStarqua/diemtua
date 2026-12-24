@@ -1,0 +1,23 @@
+CREATE TABLE `location` (
+	`id` text PRIMARY KEY NOT NULL,
+	`name` text NOT NULL,
+	`categories` text NOT NULL,
+	`address` text NOT NULL,
+	`district` text NOT NULL,
+	`lat` real NOT NULL,
+	`lng` real NOT NULL,
+	`phone` text NOT NULL,
+	`website` text,
+	`hours` text NOT NULL,
+	`ageMin` integer NOT NULL,
+	`ageMax` integer NOT NULL,
+	`ageLabel` text NOT NULL,
+	`verification` text NOT NULL,
+	`verifiedAt` text NOT NULL,
+	`source` text NOT NULL,
+	`price` text NOT NULL,
+	`description` text NOT NULL,
+	`services` text NOT NULL,
+	`supportNeeds` text NOT NULL,
+	`professionals` text NOT NULL
+);

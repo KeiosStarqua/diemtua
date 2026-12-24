@@ -1,4 +1,5 @@
 import type { AppState, UserRole } from "@diemtua/core/lib/app-types";
+import type { Location } from "@diemtua/core/data/locations";
 import type { VerificationStatus } from "@diemtua/core/lib/categories";
 import type { Article } from "@diemtua/core/lib/knowledge";
 
@@ -82,6 +83,20 @@ export async function deleteArticle(slug: string): Promise<void> {
   await request("/api/app/articles/delete", {
     method: "POST",
     body: JSON.stringify({ slug }),
+  });
+}
+
+export async function saveLocation(input: Location): Promise<void> {
+  await request("/api/app/locations/save", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function deleteLocation(id: string): Promise<void> {
+  await request("/api/app/locations/delete", {
+    method: "POST",
+    body: JSON.stringify({ id }),
   });
 }
 

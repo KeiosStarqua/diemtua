@@ -8,7 +8,6 @@ import {
   SquaresFour,
   UsersThree,
 } from "@phosphor-icons/react";
-import { LOCATIONS } from "@diemtua/core/data/locations";
 import { useAdmin } from "../lib/admin-context";
 import { Panel } from "../lib/ui";
 
@@ -45,9 +44,16 @@ function DashboardPage() {
       Icon: BookOpen,
     },
     {
+      to: "/locations",
+      title: "Quản lý địa điểm",
+      value: `${state.locations.length} địa điểm`,
+      detail: "Thêm, sửa hoặc xóa địa điểm hiển thị trên bản đồ",
+      Icon: MapPin,
+    },
+    {
       to: "/verification",
       title: "Xác minh địa điểm",
-      value: `${LOCATIONS.length} địa điểm`,
+      value: `${state.locations.length} địa điểm`,
       detail: "Cập nhật trạng thái xác minh hiển thị trên bản đồ",
       Icon: MapPin,
     },

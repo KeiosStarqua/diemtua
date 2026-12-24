@@ -8,6 +8,7 @@ import {
   deleteArticleSchema,
   deleteUserSchema,
   saveArticleSchema,
+  saveLocationSchema,
   setUserRoleSchema,
   setVerificationSchema,
   updateUserSchema,
@@ -141,5 +142,38 @@ describe("database input validation", () => {
     expect(saveArticleSchema.safeParse({ ...article, readMinutes: 0 }).success).toBe(false);
     expect(deleteArticleSchema.safeParse({ slug: article.slug }).success).toBe(true);
     expect(deleteArticleSchema.safeParse({ slug: "" }).success).toBe(false);
+  });
+
+  it("validates admin location input", () => {
+    const valid = {
+      id: "trung-tam-moi",
+      name: "Trung tâm mới",
+      categories: ["special"],
+      address: "1 Đường A",
+      district: "Quận 1",
+      lat: 10.77,
+      lng: 106.7,
+      phone: "028 1234 5678",
+      website: "",
+      hours: "Thứ 2 – Thứ 6",
+      ageMin: 3,
+      ageMax: 12,
+      ageLabel: "3 – 12 tuổi",
+      verification: "unverified",
+      verifiedAt: "2026-12-24",
+      source: "Website",
+      price: "300.000đ/buổi",
+      description: "Mô tả cơ sở.",
+      services: ["Lượng giá"],
+      supportNeeds: ["ADHD"],
+      professionals: [{ name: "Nguyễn Văn A", role: "Chuyên viên" }],
+    };
+    expect(saveLocationSchema.safeParse(valid).success).toBe(true);
+    expect(saveLocationSchema.safeParse({ ...valid, id: "Bad Slug" }).success).toBe(false);
+    expect(saveLocationSchema.safeParse({ ...valid, services: [] }).success).toBe(false);
+    expect(saveLocationSchema.safeParse({ ...valid, ageMin: 15 }).success).toBe(false);
+    expect(saveLocationSchema.safeParse({ ...valid, verifiedAt: "24/12/2026" }).success).toBe(
+      false,
+    );
   });
 });

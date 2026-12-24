@@ -14,7 +14,6 @@ import {
   WarningCircle,
 } from "@phosphor-icons/react";
 import { authClient } from "@diemtua/core/auth-client";
-import { LOCATIONS } from "@diemtua/core/data/locations";
 import type { AppState } from "@diemtua/core/lib/app-types";
 import { AdminContext, type Feedback } from "../lib/admin-context";
 import { fetchState } from "../lib/api";
@@ -358,9 +357,13 @@ function AdminLayout() {
                 <BookOpen size={16} aria-hidden />
                 Kiến thức ({state.articles.length})
               </Link>
+              <Link to="/locations" className={NAV_LINK}>
+                <MapPin size={16} aria-hidden />
+                Địa điểm ({state.locations.length})
+              </Link>
               <Link to="/verification" className={NAV_LINK}>
                 <MapPin size={16} aria-hidden />
-                Xác minh địa điểm ({LOCATIONS.length})
+                Xác minh địa điểm ({state.locations.length})
               </Link>
               <Link to="/reports" className={NAV_LINK}>
                 <Flag size={16} aria-hidden />

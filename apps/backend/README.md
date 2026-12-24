@@ -32,7 +32,7 @@ Interactive docs: `/docs` (Scalar). Spec: `/openapi.json` (OpenAPI 3.1). Health:
 | Admin | `GET /v1/admin/reviews?status=`, `POST /v1/admin/reviews/{id}/approve` | admin session |
 | Admin | `GET /v1/admin/reports`, `PUT /v1/admin/locations/{id}/verification` | admin session |
 
-Responses use `{ "data": ... }`, lists add `next_cursor`, errors are `{ "error": "...", "issues"?: [...] }` with Vietnamese messages (matches existing validation schemas). Location IDs refer to `packages/core/src/data/locations.ts`. Reviews, submissions and reports are stored in the shared D1 `diemtua-db` tables; published reviews and verification overrides are read back by the public endpoints.
+Responses use `{ "data": ... }`, lists add `next_cursor`, errors are `{ "error": "...", "issues"?: [...] }` with Vietnamese messages (matches existing validation schemas). Location IDs refer to rows in the D1 `location` table. Locations, reviews, submissions and reports are stored in the shared D1 `diemtua-db` tables; published reviews and verification overrides are read back by the public endpoints.
 
 Not implemented yet (no schema/data model): organization claims, audit logs, provider replies, pagination on admin lists, OAuth. Also `apps/web` and `apps/admin` still use their in-app `/api/auth` + `/api/app` routes backed by `@diemtua/core`; migrating them to this API is the next step (`packages/api-client` not created yet).
 

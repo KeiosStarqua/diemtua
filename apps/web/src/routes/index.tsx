@@ -25,7 +25,7 @@ import {
   type Bounds,
   type LatLng,
 } from '@diemtua/core/lib/geo'
-import { LOCATIONS } from '@diemtua/core/data/locations'
+import { useApp } from '../lib/store'
 import { Alert, AlertDescription } from '../components/ui/alert'
 import { Button } from '../components/ui/button'
 import { Card } from '../components/ui/card'
@@ -83,6 +83,7 @@ const MOBILE_VIEW_OPTIONS = [
 ]
 
 function Home() {
+  const { locations } = useApp()
   const toastStack = useToastStack()
   const [query, setQuery] = useState('')
   const [activeCategories, setActiveCategories] = useState<Category[]>([])
@@ -107,7 +108,7 @@ function Home() {
 
   const filtered = useMemo(() => {
     const keyword = query.trim().toLowerCase()
-    return LOCATIONS.filter((loc) => {
+    return locations.filter((loc) => {
       if (keyword) {
         const haystack = [
           loc.name,
@@ -140,7 +141,7 @@ function Home() {
       return true
     }).sort((a, b) => distanceFor(a) - distanceFor(b))
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, activeCategories, ageFilter, maxDistance, bounds, syncBounds, userPos])
+  }, [query, activeCategories, ageFilter, maxDistance, bounds, syncBounds, userPos, locations])
 
   function handleNearMe() {
     if (typeof navigator === 'undefined' || !navigator.geolocation) {

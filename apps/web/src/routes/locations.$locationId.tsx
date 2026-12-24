@@ -16,7 +16,7 @@ import {
   Wallet,
 } from 'lucide-react'
 import { CategoryBadge, Stars, VerificationBadge, aggregateRating } from '../components/ui'
-import { LOCATIONS, REVIEW_METRICS, type ReviewMetrics } from '@diemtua/core/data/locations'
+import { REVIEW_METRICS, type ReviewMetrics } from '@diemtua/core/data/locations'
 import { VERIFICATION } from '@diemtua/core/lib/categories'
 import { formatDate } from '@diemtua/core/lib/geo'
 import { useApp } from '../lib/store'
@@ -75,8 +75,9 @@ function NoticeAlert({ notice, className }: { notice: Notice; className?: string
 
 function LocationDetail() {
   const { locationId } = Route.useParams()
-  const location = LOCATIONS.find((item) => item.id === locationId)
   const {
+    locations,
+    ready,
     user,
     savedIds,
     toggleSaved,
@@ -85,6 +86,7 @@ function LocationDetail() {
     addReport,
     verificationOverrides,
   } = useApp()
+  const location = locations.find((item) => item.id === locationId)
   const { toast } = useToastStack()
 
   const [reviewText, setReviewText] = useState('')
@@ -113,9 +115,18 @@ function LocationDetail() {
 
   const allReviews = useMemo(() => {
     if (!location) return []
-    const mine = storedReviews.filter((review) => review.locationId === location.id)
-    return [...mine, ...location.reviews]
+    return storedReviews.filter((review) => review.locationId === location.id)
   }, [location, storedReviews])
+
+  if (!ready) {
+    return (
+      <main className="mx-auto max-w-[720px] px-4 py-16 text-center sm:px-6">
+        <p role="status" className="m-0 text-ink-soft">
+          Đang tải thông tin cơ sở…
+        </p>
+      </main>
+    )
+  }
 
   if (!location) {
     return (

@@ -45,6 +45,7 @@ type Store = AppState & {
 
 const EMPTY_STATE: AppState = {
   user: null,
+  locations: [],
   savedIds: [],
   reviews: [],
   myReviews: [],

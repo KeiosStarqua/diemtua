@@ -4,9 +4,9 @@ import { cors } from "hono/cors";
 import { HTTPException } from "hono/http-exception";
 import { desc, eq } from "drizzle-orm";
 
-import { LOCATIONS, type Location } from "@diemtua/core/data/locations";
 import {
   contribution,
+  location,
   locationVerification,
   report,
   review,
@@ -68,28 +68,31 @@ const locationOverrides = async (db: Db) => {
   return overrides;
 };
 
-const toLocation = (location: Location, overrides: Record<string, VerificationStatus>) => ({
-  id: location.id,
-  name: location.name,
-  categories: location.categories,
-  address: location.address,
-  district: location.district,
-  lat: location.lat,
-  lng: location.lng,
-  phone: location.phone,
-  ...(location.website ? { website: location.website } : {}),
-  hours: location.hours,
-  ageMin: location.ageMin,
-  ageMax: location.ageMax,
-  ageLabel: location.ageLabel,
-  verification: overrides[location.id] ?? location.verification,
-  verifiedAt: location.verifiedAt,
-  source: location.source,
-  price: location.price,
-  description: location.description,
-  services: location.services,
-  supportNeeds: location.supportNeeds,
-  professionals: location.professionals,
+const toLocation = (
+  row: typeof location.$inferSelect,
+  overrides: Record<string, VerificationStatus>,
+) => ({
+  id: row.id,
+  name: row.name,
+  categories: row.categories,
+  address: row.address,
+  district: row.district,
+  lat: row.lat,
+  lng: row.lng,
+  phone: row.phone,
+  ...(row.website ? { website: row.website } : {}),
+  hours: row.hours,
+  ageMin: row.ageMin,
+  ageMax: row.ageMax,
+  ageLabel: row.ageLabel,
+  verification: overrides[row.id] ?? row.verification,
+  verifiedAt: row.verifiedAt,
+  source: row.source,
+  price: row.price,
+  description: row.description,
+  services: row.services,
+  supportNeeds: row.supportNeeds,
+  professionals: row.professionals,
 });
 
 const toReview = (row: typeof review.$inferSelect) => ({
@@ -281,9 +284,14 @@ export function createApp(runtime: Runtime) {
       if (offset === null) {
         throw new HTTPException(400, { message: "Con trỏ phân trang không hợp lệ." });
       }
-      const overrides = await locationOverrides(runtime.db);
+      const [overrides, locationRows] = await Promise.all([
+        locationOverrides(runtime.db),
+        runtime.db.select().from(location),
+      ]);
       const needle = query.q ? normalizeText(query.q) : null;
-      const filtered = LOCATIONS.map((location) => toLocation(location, overrides)).filter(
+      const filtered = locationRows
+        .map((row) => toLocation(row, overrides))
+        .filter(
         (location) => {
           if (query.category && !location.categories.includes(query.category)) return false;
           if (query.verification && location.verification !== query.verification) return false;
@@ -331,12 +339,15 @@ export function createApp(runtime: Runtime) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      const location = LOCATIONS.find((item) => item.id === id);
-      if (!location) {
+      const [locationRow] = await runtime.db
+        .select()
+        .from(location)
+        .where(eq(location.id, id));
+      if (!locationRow) {
         throw new HTTPException(404, { message: "Không tìm thấy địa điểm." });
       }
       const overrides = await locationOverrides(runtime.db);
-      return c.json({ data: toLocation(location, overrides) }, 200);
+      return c.json({ data: toLocation(locationRow, overrides) }, 200);
     },
   );
 
@@ -357,7 +368,11 @@ export function createApp(runtime: Runtime) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      if (!LOCATIONS.some((item) => item.id === id)) {
+      const existing = await runtime.db
+        .select({ id: location.id })
+        .from(location)
+        .where(eq(location.id, id));
+      if (existing.length === 0) {
         throw new HTTPException(404, { message: "Không tìm thấy địa điểm." });
       }
       const rows = await runtime.db
@@ -418,7 +433,11 @@ export function createApp(runtime: Runtime) {
     async (c) => {
       const user = requireUser(c.get("user"));
       const input = c.req.valid("json");
-      if (!LOCATIONS.some((item) => item.id === input.locationId)) {
+      const existing = await runtime.db
+        .select({ id: location.id })
+        .from(location)
+        .where(eq(location.id, input.locationId));
+      if (existing.length === 0) {
         throw new HTTPException(400, { message: "Địa điểm không tồn tại." });
       }
       const total =
@@ -503,15 +522,18 @@ export function createApp(runtime: Runtime) {
     }),
     async (c) => {
       const input = c.req.valid("json");
-      const location = LOCATIONS.find((item) => item.id === input.locationId);
-      if (!location) {
+      const [locationRow] = await runtime.db
+        .select()
+        .from(location)
+        .where(eq(location.id, input.locationId));
+      if (!locationRow) {
         throw new HTTPException(400, { message: "Địa điểm không tồn tại." });
       }
       const id = crypto.randomUUID();
       await runtime.db.insert(report).values({
         id,
-        locationId: location.id,
-        locationName: location.name,
+        locationId: locationRow.id,
+        locationName: locationRow.name,
         reason: input.reason,
         details: input.details,
         submittedAt: new Date(),
@@ -707,7 +729,11 @@ export function createApp(runtime: Runtime) {
       const admin = requireAdmin(c.get("user"));
       const { id } = c.req.valid("param");
       const { status } = c.req.valid("json");
-      if (!LOCATIONS.some((item) => item.id === id)) {
+      const existing = await runtime.db
+        .select({ id: location.id })
+        .from(location)
+        .where(eq(location.id, id));
+      if (existing.length === 0) {
         throw new HTTPException(400, { message: "Địa điểm không tồn tại." });
       }
       const now = new Date();

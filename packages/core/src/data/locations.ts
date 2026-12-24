@@ -48,7 +48,6 @@ export type Location = {
   services: string[]
   supportNeeds: string[]
   professionals: Professional[]
-  reviews: Review[]
 }
 
 export const REVIEW_METRICS: {
@@ -61,7 +60,9 @@ export const REVIEW_METRICS: {
   { key: 'transparency', label: 'Minh bạch chi phí' },
 ]
 
-export const LOCATIONS: Location[] = [
+// Seed data for the `location` table (migration 0002_seed_locations.sql).
+// The database is the source of truth at runtime; static reviews are demo-only and not seeded.
+export const LOCATIONS: (Location & { reviews: Review[] })[] = [
   {
     id: 'anh-duong',
     name: 'Trung tâm hỗ trợ phát triển trẻ em Ánh Dương',

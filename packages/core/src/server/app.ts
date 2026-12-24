@@ -5,6 +5,7 @@ import { db } from "../db";
 import {
   article,
   contribution,
+  location,
   locationVerification,
   report,
   review,
@@ -18,14 +19,16 @@ import {
   createUserSchema,
   deleteArticleSchema,
   deleteUserSchema,
+  deleteLocationSchema,
   moderateContributionSchema,
   saveArticleSchema,
+  saveLocationSchema,
   setUserRoleSchema,
   setVerificationSchema,
   toggleSavedSchema,
   updateUserSchema,
 } from "../db/validation";
-import { LOCATIONS } from "../data/locations";
+import type { Location } from "../data/locations";
 import type {
   AppState,
   AppUser,
@@ -38,8 +41,6 @@ import type {
 import type { VerificationStatus } from "../lib/categories";
 import type { Article } from "../lib/knowledge";
 import { auth } from "../lib/auth";
-
-const LOCATION_IDS = new Set(LOCATIONS.map((location) => location.id));
 
 class HttpError extends Error {
   constructor(
@@ -149,16 +150,55 @@ function mapArticle(row: typeof article.$inferSelect): Article {
   };
 }
 
+function mapLocation(row: typeof location.$inferSelect): Location {
+  return {
+    id: row.id,
+    name: row.name,
+    categories: row.categories,
+    address: row.address,
+    district: row.district,
+    lat: row.lat,
+    lng: row.lng,
+    phone: row.phone,
+    ...(row.website ? { website: row.website } : {}),
+    hours: row.hours,
+    ageMin: row.ageMin,
+    ageMax: row.ageMax,
+    ageLabel: row.ageLabel,
+    verification: row.verification,
+    verifiedAt: row.verifiedAt,
+    source: row.source,
+    price: row.price,
+    description: row.description,
+    services: row.services,
+    supportNeeds: row.supportNeeds,
+    professionals: row.professionals,
+  };
+}
+
 function assertLocation(locationId: string) {
-  if (!LOCATION_IDS.has(locationId)) {
-    throw new HttpError(400, "Địa điểm không tồn tại.");
-  }
+  return findLocationRow(locationId).then((row) => {
+    if (!row) throw new HttpError(400, "Địa điểm không tồn tại.");
+    return row;
+  });
+}
+
+function findLocationRow(locationId: string) {
+  return db
+    .select()
+    .from(location)
+    .where(eq(location.id, locationId))
+    .then((rows) => rows[0]);
 }
 
 export async function getAppState(request: Request): Promise<AppState> {
   const currentUser = await getSessionUser(request);
 
-  const overrideRows = await db.select().from(locationVerification);
+  const [locationRows, overrideRows] = await Promise.all([
+    db.select().from(location),
+    db.select().from(locationVerification),
+  ]);
+  const locations = locationRows.map(mapLocation);
   const verificationOverrides: Record<string, VerificationStatus> = {};
   for (const row of overrideRows) verificationOverrides[row.locationId] = row.status;
 
@@ -174,6 +214,7 @@ export async function getAppState(request: Request): Promise<AppState> {
       .orderBy(desc(review.createdAt));
     return {
       user: null,
+      locations,
       savedIds: [],
       reviews: reviews.map(mapReview),
       myReviews: [],
@@ -217,6 +258,7 @@ export async function getAppState(request: Request): Promise<AppState> {
 
   return {
     user: currentUser,
+    locations,
     savedIds: saved.map((row) => row.locationId),
     reviews: visibleReviews.map(mapReview),
     myReviews: myReviewRows.map(mapReview),
@@ -252,7 +294,7 @@ export async function handleAppAction(request: Request): Promise<Response> {
       case "saved": {
         const user = requireUser(currentUser);
         const input = await parseBody(request, toggleSavedSchema);
-        assertLocation(input.locationId);
+        await assertLocation(input.locationId);
         const existing = await db
           .select()
           .from(savedLocation)
@@ -284,7 +326,7 @@ export async function handleAppAction(request: Request): Promise<Response> {
       case "reviews": {
         const user = requireUser(currentUser);
         const input = await parseBody(request, createReviewSchema);
-        assertLocation(input.locationId);
+        await assertLocation(input.locationId);
         const total =
           input.metrics.quality +
           input.metrics.communication +
@@ -332,12 +374,11 @@ export async function handleAppAction(request: Request): Promise<Response> {
 
       case "reports": {
         const input = await parseBody(request, createReportSchema);
-        const location = LOCATIONS.find((item) => item.id === input.locationId);
-        if (!location) throw new HttpError(400, "Địa điểm không tồn tại.");
+        const locationRow = await assertLocation(input.locationId);
         await db.insert(report).values({
           id: crypto.randomUUID(),
-          locationId: location.id,
-          locationName: location.name,
+          locationId: locationRow.id,
+          locationName: locationRow.name,
           reason: input.reason,
           details: input.details,
           submittedAt: now,
@@ -505,7 +546,7 @@ export async function handleAppAction(request: Request): Promise<Response> {
       case "verifications": {
         const user = requireAdmin(currentUser);
         const input = await parseBody(request, setVerificationSchema);
-        assertLocation(input.locationId);
+        await assertLocation(input.locationId);
         await db
           .insert(locationVerification)
           .values({
@@ -518,6 +559,28 @@ export async function handleAppAction(request: Request): Promise<Response> {
             target: locationVerification.locationId,
             set: { status: input.status, updatedBy: user.id, updatedAt: now },
           });
+        return Response.json({ ok: true });
+      }
+
+      case "locations/save": {
+        requireAdmin(currentUser);
+        const input = await parseBody(request, saveLocationSchema);
+        const values = { ...input, website: input.website || null };
+        await db
+          .insert(location)
+          .values(values)
+          .onConflictDoUpdate({ target: location.id, set: values });
+        return Response.json({ ok: true });
+      }
+
+      case "locations/delete": {
+        requireAdmin(currentUser);
+        const input = await parseBody(request, deleteLocationSchema);
+        const result = await db.delete(location).where(eq(location.id, input.id));
+        if (result.meta.changes === 0) throw new HttpError(404, "Không tìm thấy địa điểm.");
+        await db
+          .delete(locationVerification)
+          .where(eq(locationVerification.locationId, input.id));
         return Response.json({ ok: true });
       }
 

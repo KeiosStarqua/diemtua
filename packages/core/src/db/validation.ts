@@ -139,3 +139,65 @@ export const saveArticleSchema = z.object({
 export const deleteArticleSchema = z.object({
   slug: articleSlug,
 });
+
+const locationSlug = z
+  .string()
+  .trim()
+  .min(1, "Thiếu mã địa điểm.")
+  .max(100, "Mã địa điểm quá dài.")
+  .regex(
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/,
+    "Mã địa điểm chỉ gồm chữ thường, số và dấu gạch nối.",
+  );
+const locationDate = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Ngày cần có dạng YYYY-MM-DD.");
+const requiredText = (label: string, max = 200) =>
+  z.string().trim().min(1, `Vui lòng nhập ${label}.`).max(max);
+
+export const saveLocationSchema = z
+  .object({
+    id: locationSlug,
+    name: requiredText("tên cơ sở"),
+    categories,
+    address: requiredText("địa chỉ", 300),
+    district: requiredText("quận/huyện", 100),
+    lat: z.number().min(-90, "Vĩ độ không hợp lệ.").max(90, "Vĩ độ không hợp lệ."),
+    lng: z.number().min(-180, "Kinh độ không hợp lệ.").max(180, "Kinh độ không hợp lệ."),
+    phone: requiredText("số điện thoại", 50),
+    website: z
+      .union([z.string().trim().url("Website không hợp lệ.").max(500), z.literal("")])
+      .optional(),
+    hours: requiredText("giờ làm việc"),
+    ageMin: z.number().int().min(0, "Độ tuổi không hợp lệ.").max(99, "Độ tuổi không hợp lệ."),
+    ageMax: z.number().int().min(0, "Độ tuổi không hợp lệ.").max(99, "Độ tuổi không hợp lệ."),
+    ageLabel: requiredText("nhãn độ tuổi", 100),
+    verification: verificationStatusSchema,
+    verifiedAt: locationDate,
+    source: requiredText("nguồn thông tin", 1000),
+    price: requiredText("giá dịch vụ", 1000),
+    description: requiredText("mô tả", 5000),
+    services: z
+      .array(requiredText("dịch vụ"))
+      .min(1, "Vui lòng nhập ít nhất một dịch vụ.")
+      .max(50),
+    supportNeeds: z.array(requiredText("nhu cầu hỗ trợ")).max(50),
+    professionals: z
+      .array(
+        z.object({
+          name: requiredText("tên chuyên gia"),
+          role: requiredText("vai trò chuyên gia"),
+          note: z.string().trim().max(500).optional(),
+        }),
+      )
+      .max(50),
+  })
+  .refine((value) => value.ageMin <= value.ageMax, {
+    message: "Độ tuổi tối thiểu không thể lớn hơn độ tuổi tối đa.",
+    path: ["ageMin"],
+  });
+
+export const deleteLocationSchema = z.object({
+  id: locationSlug,
+});
