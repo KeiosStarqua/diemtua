@@ -11,7 +11,7 @@ Server-only application API logic mounted at `apps/web/src/routes/api/app/$.ts` 
 
 ## Local Contracts
 
-- Routes/actions: `saved` (login), `reviews` (login; pending by default; overall computed server-side), `contributions` (login; pending), `contributions/moderate` (admin), `reports` (public; location derived from server `LOCATIONS`), `users/role` (admin; updates `user.role`, rejects self-demotion with 400), `verifications` (admin; upsert override).
+- Routes/actions: `saved` (login), `reviews` (login; pending by default; overall computed server-side), `contributions` (login; pending), `contributions/moderate` (admin), `reports` (public; location derived from server `LOCATIONS`), `users/role` (admin; updates `user.role`, rejects self-demotion with 400), `users/create`/`users/update`/`users/delete` (admin; full user CRUD through Better Auth credential accounts, self-demotion/self-delete rejected with 400, password reset revokes target sessions), `verifications` (admin; upsert override).
 - Validate every request body with the matching Zod schema from `packages/core/src/db/validation.ts`; reject unknown location IDs against `LOCATIONS` (`packages/core/src/data/locations.ts`).
 - Never trust client-supplied identity, role, author, status or timestamps; take them from the session or server clock.
 - Parents only see their own contributions/my reviews/saved data; admins additionally see all contributions, reports, users (id, name, email, role, createdAt only — never password) and can moderate/verify/manage roles. Guests receive only published reviews and verification overrides.

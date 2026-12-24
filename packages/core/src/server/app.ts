@@ -14,10 +14,13 @@ import {
   createContributionSchema,
   createReportSchema,
   createReviewSchema,
+  createUserSchema,
+  deleteUserSchema,
   moderateContributionSchema,
   setUserRoleSchema,
   setVerificationSchema,
   toggleSavedSchema,
+  updateUserSchema,
 } from "../db/validation";
 import { LOCATIONS } from "../data/locations";
 import type {
@@ -327,6 +330,129 @@ export async function handleAppAction(request: Request): Promise<Response> {
           .set({ role: input.role, updatedAt: now })
           .where(eq(user.id, input.userId));
         if (result.meta.changes === 0) throw new HttpError(404, "Không tìm thấy người dùng.");
+        return Response.json({ ok: true });
+      }
+
+      case "users/create": {
+        requireAdmin(currentUser);
+        const input = await parseBody(request, createUserSchema);
+        const authContext = await auth.$context;
+        if (await authContext.internalAdapter.findUserByEmail(input.email)) {
+          throw new HttpError(400, "Email này đã được sử dụng.");
+        }
+        const passwordHash = await authContext.password.hash(input.password);
+        let created: { id: string };
+        try {
+          created = await authContext.internalAdapter.createUser(
+            {
+              name: input.name,
+              email: input.email,
+              emailVerified: false,
+              role: input.role,
+            },
+            { method: "admin" },
+          );
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            /UNIQUE constraint failed.*user\.email/i.test(error.message)
+          ) {
+            throw new HttpError(400, "Email này đã được sử dụng.");
+          }
+          throw error;
+        }
+        try {
+          await authContext.internalAdapter.linkAccount({
+            providerId: "credential",
+            accountId: created.id,
+            userId: created.id,
+            password: passwordHash,
+          });
+        } catch (error) {
+          await authContext.internalAdapter
+            .deleteUser(created.id)
+            .catch(() => undefined);
+          throw error;
+        }
+        return Response.json({ ok: true });
+      }
+
+      case "users/update": {
+        const admin = requireAdmin(currentUser);
+        const input = await parseBody(request, updateUserSchema);
+        if (input.userId === admin.id && input.role !== "admin") {
+          throw new HttpError(400, "Bạn không thể tự hạ quyền quản trị của mình.");
+        }
+        if (input.userId === admin.id && input.password) {
+          throw new HttpError(400, "Vui lòng dùng trang Đổi mật khẩu để đổi mật khẩu của bạn.");
+        }
+        const [target] = await db
+          .select({ id: user.id, email: user.email })
+          .from(user)
+          .where(eq(user.id, input.userId));
+        if (!target) throw new HttpError(404, "Không tìm thấy người dùng.");
+        const authContext = await auth.$context;
+        if (input.email !== target.email) {
+          const existing = await authContext.internalAdapter.findUserByEmail(input.email);
+          if (existing && existing.user.id !== input.userId) {
+            throw new HttpError(400, "Email này đã được sử dụng.");
+          }
+        }
+        try {
+          await db
+            .update(user)
+            .set({
+              name: input.name,
+              email: input.email,
+              role: input.role,
+              updatedAt: now,
+            })
+            .where(eq(user.id, input.userId));
+        } catch (error) {
+          if (
+            error instanceof Error &&
+            /UNIQUE constraint failed.*user\.email/i.test(error.message)
+          ) {
+            throw new HttpError(400, "Email này đã được sử dụng.");
+          }
+          throw error;
+        }
+        if (input.password) {
+          const passwordHash = await authContext.password.hash(input.password);
+          const account = await authContext.internalAdapter.findCredentialAccount(
+            input.userId,
+          );
+          if (account) {
+            await authContext.internalAdapter.updateAccount(account.id, {
+              password: passwordHash,
+            });
+          } else {
+            await authContext.internalAdapter.linkAccount({
+              providerId: "credential",
+              accountId: input.userId,
+              userId: input.userId,
+              password: passwordHash,
+            });
+          }
+          await authContext.internalAdapter.deleteUserSessions(input.userId);
+        }
+        return Response.json({ ok: true });
+      }
+
+      case "users/delete": {
+        const admin = requireAdmin(currentUser);
+        const input = await parseBody(request, deleteUserSchema);
+        if (input.userId === admin.id) {
+          throw new HttpError(400, "Bạn không thể tự xóa tài khoản của mình.");
+        }
+        const [target] = await db
+          .select({ id: user.id })
+          .from(user)
+          .where(eq(user.id, input.userId));
+        if (!target) throw new HttpError(404, "Không tìm thấy người dùng.");
+        const authContext = await auth.$context;
+        await authContext.internalAdapter.deleteUser(input.userId);
+        await authContext.internalAdapter.deleteUserSessions(input.userId);
         return Response.json({ ok: true });
       }
 

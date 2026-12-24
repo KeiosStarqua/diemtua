@@ -1,4 +1,4 @@
-import type { AppState } from "@diemtua/core/lib/app-types";
+import type { AppState, UserRole } from "@diemtua/core/lib/app-types";
 import type { VerificationStatus } from "@diemtua/core/lib/categories";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -38,9 +38,41 @@ export async function setVerification(
   });
 }
 
+export type UserInput = {
+  name: string;
+  email: string;
+  role: UserRole;
+};
+
+export async function createUser(
+  input: UserInput & { password: string },
+): Promise<void> {
+  await request("/api/app/users/create", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+}
+
+export async function updateUser(
+  userId: string,
+  input: UserInput & { password?: string },
+): Promise<void> {
+  await request("/api/app/users/update", {
+    method: "POST",
+    body: JSON.stringify({ userId, ...input }),
+  });
+}
+
+export async function deleteUser(userId: string): Promise<void> {
+  await request("/api/app/users/delete", {
+    method: "POST",
+    body: JSON.stringify({ userId }),
+  });
+}
+
 export async function setUserRole(
   userId: string,
-  role: "parent" | "admin",
+  role: UserRole,
 ): Promise<void> {
   await request("/api/app/users/role", {
     method: "POST",

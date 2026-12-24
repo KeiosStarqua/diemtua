@@ -4,8 +4,11 @@ import {
   createContributionSchema,
   createReportSchema,
   createReviewSchema,
+  createUserSchema,
+  deleteUserSchema,
   setUserRoleSchema,
   setVerificationSchema,
+  updateUserSchema,
 } from "./validation";
 
 describe("database input validation", () => {
@@ -72,5 +75,42 @@ describe("database input validation", () => {
     expect(
       setUserRoleSchema.safeParse({ userId: "user-1", role: "owner" }).success,
     ).toBe(false);
+  });
+
+  it("validates user create, update and delete payloads", () => {
+    const validCreate = {
+      name: "Phụ huynh Mới",
+      email: "  Parent@Example.com ",
+      password: "matkhau123",
+      role: "parent",
+    };
+    const created = createUserSchema.safeParse(validCreate);
+    expect(created.success).toBe(true);
+    expect(created.success && created.data.email).toBe("parent@example.com");
+    expect(createUserSchema.safeParse({ ...validCreate, password: "ngan" }).success).toBe(false);
+    expect(createUserSchema.safeParse({ ...validCreate, email: "khong-phai-email" }).success).toBe(false);
+    expect(createUserSchema.safeParse({ ...validCreate, role: "owner" }).success).toBe(false);
+
+    expect(
+      updateUserSchema.safeParse({
+        userId: "user-1",
+        name: "Tên Mới",
+        email: "new@example.com",
+        role: "admin",
+        password: "",
+      }).success,
+    ).toBe(true);
+    expect(
+      updateUserSchema.safeParse({
+        userId: "user-1",
+        name: "Tên Mới",
+        email: "new@example.com",
+        role: "admin",
+        password: "ngan",
+      }).success,
+    ).toBe(false);
+
+    expect(deleteUserSchema.safeParse({ userId: "user-1" }).success).toBe(true);
+    expect(deleteUserSchema.safeParse({ userId: "" }).success).toBe(false);
   });
 });

@@ -10,6 +10,42 @@ export const verificationStatusSchema = z.enum(["verified", "unverified", "outda
 export const contributionStatusSchema = z.enum(["approved", "rejected"]);
 export const userRoleSchema = z.enum(["parent", "admin"]);
 
+const userEmail = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(1, "Vui lòng nhập email.")
+  .max(254, "Email quá dài.")
+  .email("Email không hợp lệ.");
+const userPassword = z
+  .string()
+  .min(8, "Mật khẩu cần ít nhất 8 ký tự.")
+  .max(128, "Mật khẩu quá dài.");
+const userName = z
+  .string()
+  .trim()
+  .min(1, "Vui lòng nhập họ tên.")
+  .max(200, "Họ tên quá dài.");
+
+export const createUserSchema = z.object({
+  name: userName,
+  email: userEmail,
+  password: userPassword,
+  role: userRoleSchema,
+});
+
+export const updateUserSchema = z.object({
+  userId: z.string().trim().min(1, "Thiếu mã người dùng."),
+  name: userName,
+  email: userEmail,
+  role: userRoleSchema,
+  password: z.union([userPassword, z.literal("")]).optional(),
+});
+
+export const deleteUserSchema = z.object({
+  userId: z.string().trim().min(1, "Thiếu mã người dùng."),
+});
+
 export const setUserRoleSchema = z.object({
   userId: z.string().trim().min(1, "Thiếu mã người dùng."),
   role: userRoleSchema,
