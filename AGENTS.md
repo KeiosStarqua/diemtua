@@ -139,6 +139,10 @@ The `web/` TanStack Start app deploys with `cf` (Cloudflare CLI 1.0) + `@cloudfl
 - `vite preview` takes a lock per project; another preview may already be running on port 3200, so use `--bypass-lock --port <port>` when needed.
 - Domain proxy: `hosting/diemtua-domain-proxy` (see its AGENTS.md/README) serves `https://diemtua.taquangkhoi.com` by forwarding to `diemtua-web`.
 
+### Task runner (`justfile`)
+
+Root `justfile` wraps the web workspace commands. Run `just` / `just --list`; key recipes: `just dev`, `just build`, `just preview`, `just deploy`, `just typecheck`, `just test`, `just check` (typecheck + test + build), `just routes`, `just install`, and DB recipes `just db-generate`, `just db-migrate-local`, `just db-migrate-remote`, `just db-reset-local`, `just db-query "<sql>"` (remote). Recipes delegate to the same `web/` pnpm scripts documented below; do not duplicate migration logic in the justfile.
+
 ### Auth & data (Better Auth + Drizzle ORM + Cloudflare D1)
 
 All app data lives in Cloudflare D1 `diemtua-db` (ID `1e44889c-1b6f-4acb-b6ec-a533e74fbaca`, APAC), bound as `env.DB` in `web/cloudflare.config.ts`. **Drizzle ORM** (`drizzle-orm/d1`) is the only query layer; **Better Auth** uses the official Drizzle adapter; **Zod** validates all API inputs.
