@@ -53,3 +53,10 @@ Installation notes (from https://better-auth.com/docs/installation), adapted to 
 - Installed `Leonxlnx/taste-skill` project-level via `npx -y skills@latest add Leonxlnx/taste-skill -p -y` → `.agents/skills/{taste-copywriting,design-taste-frontend}` + `skills-lock.json` (commit `13efc5c`). `design-taste-frontend` ships ~112 MB of assets.
 - Caveat: skills.sh security audit rated `design-taste-frontend` **Critical** (external downloads, command execution, indirect prompt injection; `library/sites.json` flagged malicious by one scanner, Snyk Medium on both skills). No blacklisted URLs or site text were found in the installed files, but review before invoking its scripts.
 
+### Impeccable (2026-12-24)
+
+- Installed `pbakaus/impeccable` v4.13.20 project-level with `npx -y impeccable install --providers=opencode --scope=project --yes` → `.opencode/skills/impeccable/` (63 files, ~2.3 MB) and `.opencode/commands/impeccable.md`.
+- Also updated the existing user-level copy in `~/.config/opencode` (was v4.9.0) with `npx -y impeccable update --user --providers=opencode --yes`.
+- Update later with `npx -y impeccable update --providers=opencode --scope=project --yes`; usage is `/impeccable init` then `/impeccable critique <target>` in a fresh OpenCode session.
+- `impeccable doctor` reports missing `PRODUCT.md` / `DESIGN.md` in `packages/design-tokens`, `packages/ui`, `web` — expected until `/impeccable init` is run per workspace. No browser hook support for OpenCode.
+
