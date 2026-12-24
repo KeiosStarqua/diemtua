@@ -695,7 +695,7 @@ export default function Community() {
               <ShieldCheck size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
               Quy trình kiểm duyệt
             </h2>
-            <ol className="m-0 space-y-2 pl-5 text-sm text-ink-soft">
+            <ol className="m-0 list-decimal space-y-2 pl-5 text-sm text-ink-soft">
               {FLOW_STEPS.map((item) => (
                 <li key={item}>{item}</li>
               ))}

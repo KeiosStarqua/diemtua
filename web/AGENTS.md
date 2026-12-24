@@ -105,6 +105,7 @@ Tokens live in `packages/design-tokens/tokens.css` and `src/styles.css`; `src/st
 - Recommended future stack (not yet installed): Storybook, next-intl.
 - Demo/spec UI in the design doc is illustrative only, not live behavior; contrast and accessibility must be tested when built.
 - Kiến thức section is titled **Kiến thức về đa dạng thần kinh**, headline **Hiểu và đồng hành cùng trẻ có nhu cầu đặc biệt** (`Header.tsx`: full label at lg+, short "Kiến thức" at md/mobile; `Footer.tsx`; `routes/knowledge/index.tsx`; `routes/knowledge/$slug.tsx` back link). `/knowledge` layout: `Cách đọc thư viện` legend beside the hero, category counts + result count, mobile horizontal filter strip, newest article featured, whole-card links, sorted by update date, duplicate kind/category labels hidden, `Tác giả:` prefix.
+- 2026-12-24 Impeccable pass across all routes/components: shared shell uses `--layout-nav-height` (72px) with mobile safe-area bottom nav; derived `*-strong` tokens give AA contrast for tinted badges without changing brand tokens; map page uses nav-token heights and mobile filter panel; knowledge/library and detail pages drop nested cards; account auth uses accessible sign-in/sign-up tabs; community wizard has progress bar, field error summary and keyboard coordinate picker; async mutations show pending/error/success states. Verification: `impeccable detect` clean, `just check` passes, Chromium screenshots at 390/768/1440 for home, knowledge, article, community, account, location detail.
 
 <!-- intent-skills:start -->
 ## Skill Loading
