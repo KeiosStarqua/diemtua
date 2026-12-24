@@ -47,3 +47,9 @@ Installation notes (from https://better-auth.com/docs/installation), adapted to 
 - Local secret lives in `web/.dev.vars` (gitignored). Production `BETTER_AUTH_SECRET` is set on Worker `diemtua-web` with `cf workers secrets update BETTER_AUTH_SECRET --worker diemtua-web --type secret_text --text <secret>`.
 - Verified live: `GET /api/auth/ok` returns `{"ok":true}`; sign-up smoke test created a user and returned the `__Secure-better-auth.session_token` cookie (test user deleted afterward).
 - Remaining: `web/src/routes/account.tsx` still uses the demo localStorage auth in `web/src/lib/store.tsx`; wire `authClient` (sign-up/in/session/sign-out) when replacing demo auth. Regenerate/apply a migration when adding Better Auth plugins.
+
+## Project skills (2026-12-24)
+
+- Installed `Leonxlnx/taste-skill` project-level via `npx -y skills@latest add Leonxlnx/taste-skill -p -y` → `.agents/skills/{taste-copywriting,design-taste-frontend}` + `skills-lock.json` (commit `13efc5c`). `design-taste-frontend` ships ~112 MB of assets.
+- Caveat: skills.sh security audit rated `design-taste-frontend` **Critical** (external downloads, command execution, indirect prompt injection; `library/sites.json` flagged malicious by one scanner, Snyk Medium on both skills). No blacklisted URLs or site text were found in the installed files, but review before invoking its scripts.
+
