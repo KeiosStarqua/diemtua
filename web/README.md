@@ -67,9 +67,11 @@ Phong cách màu xanh thiên nhiên kết hợp nền trắng kem, tạo cảm g
 
 | Loại hình | Hex |
 | --- | --- |
-| Đơn vị y khoa (Medical services) | `#3B6EA8` |
+| Đơn vị y khoa (Medical services) | `#356DA6` |
 | Đơn vị lượng giá (Assessment services) | `#7957A8` |
-| Cơ sở giáo dục đặc biệt (Special education) | `#278563` |
+| Cơ sở giáo dục đặc biệt (Special education) | `#28785C` |
+
+Bản đồ dùng **desaturated light map style**: nền nhẹ, ít chi tiết gây nhiễu để các địa điểm hỗ trợ nổi bật. Token bản đồ: background `#F2F4F0` · water `#DCE6EC` · road `#FFFFFF` · park `#E3ECE4` · label `#5C6F68`.
 
 Một cơ sở có thể cung cấp nhiều loại dịch vụ. Marker, bộ lọc và thẻ thông tin cần hỗ trợ điều này. Không sử dụng màu sắc làm phương tiện phân biệt duy nhất.
 
@@ -104,6 +106,11 @@ Spacing theo bội số của 4px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64px.
 | Tablet grid | 8 columns |
 | Mobile grid | 4 columns |
 | Max content width | 1440px |
+| Global navigation height | 72px |
+| Location sidebar width | 380–440px |
+| Location detail panel width | 420–480px |
+| Main viewport height | 100% màn hình (`100dvh`) |
+| Map controls | Floating panel |
 
 ### 5. Core UI Components
 
@@ -113,8 +120,8 @@ Spacing theo bội số của 4px: 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64px.
 
 ### 6. Map-first Layout
 
-- **Desktop:** sidebar danh sách bên trái (~360–420px), bản đồ tương tác chiếm phần còn lại; tìm kiếm theo tên cơ sở, dịch vụ, khu vực; đồng bộ kết quả danh sách với vùng bản đồ đang hiển thị; có chế độ tìm theo vị trí hiện tại.
-- **Mobile:** bản đồ toàn màn hình, bottom sheet danh sách, chuyển đổi Map View / List View; bottom navigation: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
+- **Desktop:** directory sidebar bên trái (380–440px), bản đồ tương tác chiếm toàn bộ phần còn lại, detail panel (420–480px); không dùng hero banner lớn; tìm kiếm theo tên cơ sở, dịch vụ, khu vực; đồng bộ kết quả danh sách với vùng bản đồ đang hiển thị; có chế độ tìm theo vị trí hiện tại.
+- **Mobile:** bản đồ toàn màn hình + draggable bottom sheet danh sách, chuyển đổi Map View / List View; bottom navigation: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
 
 ### 7. Location Detail Page
 
@@ -185,9 +192,24 @@ Không dùng nhãn "Đã xác minh" để ngụ ý website chứng nhận chất
   --color-text-secondary: #60736C;
 
   /* Map categories */
-  --color-medical: #3B6EA8;
+  --color-medical: #356DA6;
   --color-assessment: #7957A8;
-  --color-special-education: #278563;
+  --color-special-education: #28785C;
+
+  /* Map basemap (desaturated light) */
+  --color-map-background: #F2F4F0;
+  --color-map-water: #DCE6EC;
+  --color-map-road: #FFFFFF;
+  --color-map-park: #E3ECE4;
+  --color-map-label: #5C6F68;
+
+  /* Map-first layout */
+  --layout-nav-height: 72px;
+  --layout-sidebar-min: 380px;
+  --layout-sidebar-max: 440px;
+  --layout-detail-min: 420px;
+  --layout-detail-max: 480px;
+  --layout-viewport-height: 100dvh;
 
   /* Semantic */
   --color-success: #24764B;

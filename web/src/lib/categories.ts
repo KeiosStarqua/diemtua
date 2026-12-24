@@ -7,7 +7,7 @@ export const CATEGORIES: Record<
   medical: {
     label: 'Đơn vị y khoa',
     short: 'Y khoa',
-    color: '#3B6EA8',
+    color: '#356DA6',
     glyph: '+',
   },
   assessment: {
@@ -19,7 +19,7 @@ export const CATEGORIES: Record<
   special: {
     label: 'Giáo dục đặc biệt',
     short: 'Giáo dục đặc biệt',
-    color: '#278563',
+    color: '#28785C',
     glyph: '★',
   },
 }

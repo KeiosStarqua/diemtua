@@ -1,6 +1,6 @@
 # @diemtua/design-tokens
 
-Shared design tokens (CSS custom properties) for all DiemTua frontends.
+Shared design tokens (CSS custom properties) for all DiemTua frontends — colors, typography, radii, spacing, map-first layout (`--layout-*`) and desaturated light basemap (`--color-map-*`).
 
 Values come from the design system in [`web/AGENTS.md`](../../web/AGENTS.md).
 

@@ -11,9 +11,24 @@
   --color-text-secondary: #60736c;
 
   /* Provider categories */
-  --color-medical: #3b6ea8;
+  --color-medical: #356da6;
   --color-assessment: #7957a8;
-  --color-special-education: #278563;
+  --color-special-education: #28785c;
+
+  /* Map — desaturated light basemap */
+  --color-map-background: #f2f4f0;
+  --color-map-water: #dce6ec;
+  --color-map-road: #ffffff;
+  --color-map-park: #e3ece4;
+  --color-map-label: #5c6f68;
+
+  /* Layout — map-first shell */
+  --layout-nav-height: 72px;
+  --layout-sidebar-min: 380px;
+  --layout-sidebar-max: 440px;
+  --layout-detail-min: 420px;
+  --layout-detail-max: 480px;
+  --layout-viewport-height: 100dvh;
 
   /* Semantic */
   --color-success: #24764b;

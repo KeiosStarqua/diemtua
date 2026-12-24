@@ -5,7 +5,7 @@ Website is a **location-first** platform for parents of children with ADHD / spe
 - Language: Vietnamese (UI copy), warm/trustworthy/empathetic tone.
 - Design style: Warm Minimalism; core pillars: Clarity, Trust, Empathy, Accessibility.
 - Target: WCAG 2.2 AA. Never use color alone to distinguish map categories.
-- Full design system: see [`README.md`](./README.md#design-system). This section is the working contract for changes.
+- Map-first (directory-first, content-second) design system; see `web/README.md` and `web/AGENTS.md` for layout, map palette, navigation and content rules.
 
 ### Information architecture (3 branches)
 
@@ -17,8 +17,9 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
 
 ### Layout rules
 
-- Map-first: desktop = left list/sidebar (~360–420px) + interactive map filling remaining space; search by name, service, area; list synced with visible map bounds; "near me" location mode.
-- Mobile = full-screen map + bottom sheet list; switch Map View / List View; bottom nav: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
+- Map-first: desktop = left directory sidebar (380–440px) + interactive map filling remaining space + detail panel (420–480px), 72px global nav, full-viewport height, no hero banner; search by name, service, area; list synced with visible map bounds; "near me" location mode.
+- Mobile = full-screen map + draggable bottom sheet directory; switch Map View / List View; bottom nav: Bản đồ, Kiến thức, Cộng đồng, Tài khoản.
+- Map style: desaturated light basemap so support locations stand out; medical `#356DA6`, assessment `#7957A8`, special education `#28785C`.
 - Max content width 1440px; grid desktop 12 / tablet 8 / mobile 4 columns.
 - Location detail sections: Overview, Services, Eligibility, Professionals, Pricing, Contact, Opening hours, Reviews, Verification, Report. Primary actions: **Liên hệ cơ sở** and **Chỉ đường**.
 - No login required to view map, read knowledge, read reviews, or report incorrect info.
@@ -35,9 +36,24 @@ Plus **Tài khoản phụ huynh**: Đăng nhập · Địa điểm đã lưu · 
   --color-border: #D4DDD7;
   --color-text: #20312E;
   --color-text-secondary: #60736C;
-  --color-medical: #3B6EA8;        /* Đơn vị y khoa */
+  --color-medical: #356DA6;        /* Đơn vị y khoa */
   --color-assessment: #7957A8;     /* Đơn vị lượng giá */
-  --color-special-education: #278563; /* Giáo dục đặc biệt */
+  --color-special-education: #28785C; /* Giáo dục đặc biệt */
+
+  /* Map basemap (desaturated light) */
+  --color-map-background: #F2F4F0;
+  --color-map-water: #DCE6EC;
+  --color-map-road: #FFFFFF;
+  --color-map-park: #E3ECE4;
+  --color-map-label: #5C6F68;
+
+  /* Map-first layout */
+  --layout-nav-height: 72px;
+  --layout-sidebar-min: 380px;
+  --layout-sidebar-max: 440px;
+  --layout-detail-min: 420px;
+  --layout-detail-max: 480px;
+  --layout-viewport-height: 100dvh;
   --color-success: #24764B;
   --color-warning: #A36A17;
   --color-error: #B84646;
