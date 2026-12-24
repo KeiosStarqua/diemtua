@@ -28,11 +28,11 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-16 border-b border-line bg-surface/95 backdrop-blur">
+      <header className="sticky top-0 z-40 h-[var(--layout-nav-height)] border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-full max-w-[1440px] items-center gap-4 px-4 sm:px-6">
           <Link
             to="/"
-            className="flex shrink-0 items-center gap-2 text-ink no-underline"
+            className="flex min-h-11 shrink-0 items-center gap-2 rounded-btn text-ink no-underline"
             aria-label="Đồng Hành — về trang bản đồ"
           >
             <span className="grid h-9 w-9 place-items-center rounded-full bg-primary text-white">
@@ -40,7 +40,7 @@ export default function Header() {
             </span>
             <span className="leading-tight">
               <span className="block text-base font-bold text-ink">Đồng Hành</span>
-              <span className="hidden text-[11px] font-medium text-ink-soft lg:block">
+              <span className="hidden text-xs font-medium text-ink-soft lg:block">
                 Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt
               </span>
             </span>
@@ -71,7 +71,7 @@ export default function Header() {
                     aria-current={active ? 'page' : undefined}
                     className="no-underline"
                   >
-                    <Icon size={18} aria-hidden />
+                    <Icon size={18} className="size-[18px]" aria-hidden />
                     {'shortLabel' in item ? (
                       <>
                         <span className="lg:hidden">{item.shortLabel}</span>
@@ -98,7 +98,7 @@ export default function Header() {
                 className="no-underline"
                 aria-label={`Địa điểm đã lưu (${savedIds.length})`}
               >
-                <Bookmark size={18} aria-hidden />
+                <Bookmark size={18} className="size-[18px]" aria-hidden />
                 <span>Đã lưu</span>
                 {savedIds.length > 0 && (
                   <Badge variant="secondary" className="px-1.5 py-0 text-xs">
@@ -108,8 +108,14 @@ export default function Header() {
               </Link>
             </Button>
             <Button asChild className="px-3 text-sm">
-              <Link to="/account" className="no-underline">
-                <UserRound size={18} aria-hidden />
+              <Link
+                to="/account"
+                className="no-underline"
+                aria-label={
+                  user ? `Tài khoản: ${user.name}` : 'Đăng nhập vào tài khoản'
+                }
+              >
+                <UserRound size={18} className="size-[18px]" aria-hidden />
                 <span className="max-w-32 truncate">
                   {user ? user.name : 'Đăng nhập'}
                 </span>
@@ -121,7 +127,7 @@ export default function Header() {
 
       <nav
         aria-label="Điều hướng di động"
-        className="fixed inset-x-0 bottom-0 z-40 grid h-14 grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 grid h-[calc(3.5rem_+_env(safe-area-inset-bottom))] grid-cols-4 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] md:hidden"
       >
         {NAV.map((item) => {
           const Icon = item.icon
@@ -132,7 +138,7 @@ export default function Header() {
               asChild
               variant="ghost"
               className={cn(
-                'h-full min-h-14 w-full flex-col gap-0.5 rounded-none px-0 text-[11px] font-medium hover:bg-primary-soft',
+                'h-full min-h-14 w-full flex-col gap-0.5 rounded-none px-0 text-xs font-medium hover:bg-primary-soft focus-visible:ring-inset',
                 active ? 'font-semibold text-primary' : 'text-ink-soft hover:text-ink',
               )}
             >
@@ -141,7 +147,7 @@ export default function Header() {
                 aria-current={active ? 'page' : undefined}
                 className="no-underline"
               >
-                <Icon size={20} aria-hidden />
+                <Icon size={20} className="size-5" aria-hidden />
                 {'shortLabel' in item ? item.shortLabel : item.label}
               </Link>
             </Button>

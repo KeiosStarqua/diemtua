@@ -15,7 +15,7 @@ export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: 'utf-8' },
-      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
+      { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
       {
         title: 'Đồng Hành — Bản đồ hỗ trợ trẻ có nhu cầu đặc biệt',
       },
@@ -28,7 +28,7 @@ export const Route = createRootRoute({
     links: [
       {
         rel: 'icon',
-        href: 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2248%22 fill=%22%23176B60%22/%3E%3Ctext x=%2250%22 y=%2268%22 font-size=%2256%22 text-anchor=%22middle%22 fill=%22white%22%3E%E2%99%A5%3C/text%3E%3C/svg%3E',
+        href: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2248%22%20fill%3D%22%23176B60%22%2F%3E%3Cpath%20d%3D%22M19%2014c1.49-1.46%203-3.21%203-5.5A5.5%205.5%200%200%200%2016.5%203c-1.76%200-3%20.5-4.5%202-1.5-1.5-2.74-2-4.5-2A5.5%205.5%200%200%200%202%208.5c0%202.3%201.5%204.05%203%205.5l7%207Z%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20transform%3D%22translate(50%2050)%20scale(2.8)%20translate(-12%20-12)%22%2F%3E%3C%2Fsvg%3E',
       },
       { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
       { rel: 'preconnect', href: 'https://fonts.gstatic.com', crossOrigin: 'anonymous' },
@@ -48,12 +48,16 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <AppProvider>
           <a
             href="#noi-dung"
-            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-btn focus:bg-surface focus:px-3 focus:py-2 focus:text-sm focus:shadow"
+            className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:inline-flex focus:min-h-11 focus:items-center focus:rounded-btn focus:bg-surface focus:px-4 focus:text-sm focus:shadow"
           >
             Bỏ qua điều hướng
           </a>
           <Header />
-          <div id="noi-dung" className="min-h-[calc(100dvh-4rem)]">
+          <div
+            id="noi-dung"
+            tabIndex={-1}
+            className="min-h-[calc(100dvh_-_var(--layout-nav-height))] outline-none"
+          >
             {children}
           </div>
           <Footer />
