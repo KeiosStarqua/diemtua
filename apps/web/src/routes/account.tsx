@@ -40,7 +40,7 @@ import {
 } from '../components/arc/tabs/tabs'
 import { useToastStack } from '../components/arc/toast-stack/toast-stack'
 import { formatDate } from '@diemtua/core/lib/geo'
-import { authClient } from '@diemtua/core/auth-client'
+import { authClient, signInWithIdentifier } from '@diemtua/core/auth-client'
 import { useApp, type Contribution, type UserRole } from '../lib/store'
 
 export const Route = createFileRoute('/account')({
@@ -133,7 +133,7 @@ function Account() {
   const { toast } = useToastStack()
   const [authMode, setAuthMode] = useState<AuthMode>('signin')
   const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [loginError, setLoginError] = useState('')
@@ -156,8 +156,12 @@ function Account() {
       setLoginError('Vui lòng nhập tên hiển thị.')
       return
     }
-    if (!email.trim() || !password) {
-      setLoginError('Vui lòng nhập email và mật khẩu.')
+    if (!identifier.trim() || !password) {
+      setLoginError(
+        authMode === 'signup'
+          ? 'Vui lòng nhập email và mật khẩu.'
+          : 'Vui lòng nhập email hoặc tên đăng nhập và mật khẩu.',
+      )
       return
     }
     setSubmitting(true)
@@ -167,13 +171,10 @@ function Account() {
         authMode === 'signup'
           ? await authClient.signUp.email({
               name: name.trim(),
-              email: email.trim(),
+              email: identifier.trim(),
               password,
             })
-          : await authClient.signIn.email({
-              email: email.trim(),
-              password,
-            })
+          : await signInWithIdentifier(identifier, password)
       if (result.error) {
         setLoginError(result.error.message ?? 'Không thể xác thực tài khoản.')
         return
@@ -251,17 +252,24 @@ function Account() {
           </FormField>
         )}
 
-        <FormField label={requiredLabel('Email')}>
+        <FormField
+          label={requiredLabel(
+            authMode === 'signup' ? 'Email' : 'Email hoặc tên đăng nhập',
+          )}
+          hint={authMode === 'signin' ? 'Nhập email hoặc tên đăng nhập đã được cấp.' : undefined}
+        >
           <ArcInput
             id="auth-email"
             label=""
-            type="email"
+            type={authMode === 'signup' ? 'email' : 'text'}
             required
             aria-required
-            value={email}
-            onChange={(event) => setEmail(event.target.value)}
-            placeholder="ban@vidu.com"
-            autoComplete="email"
+            value={identifier}
+            onChange={(event) => setIdentifier(event.target.value)}
+            placeholder={
+              authMode === 'signup' ? 'ban@vidu.com' : 'ban@vidu.com hoặc tên đăng nhập'
+            }
+            autoComplete="username"
             disabled={submitting}
           />
         </FormField>

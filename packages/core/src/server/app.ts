@@ -40,6 +40,10 @@ import type {
 } from "../lib/app-types";
 import type { VerificationStatus } from "../lib/categories";
 import type { Article } from "../lib/knowledge";
+import {
+  placeholderEmail,
+  publicEmail,
+} from "../lib/username";
 import { auth } from "../lib/auth";
 
 class HttpError extends Error {
@@ -58,7 +62,8 @@ async function getSessionUser(request: Request): Promise<AppUser | null> {
   return {
     id: session.user.id,
     name: session.user.name,
-    email: session.user.email,
+    email: publicEmail(session.user.email),
+    username: session.user.username ?? null,
     role,
   };
 }
@@ -127,7 +132,8 @@ function mapUser(row: typeof user.$inferSelect): ManagedUser {
   return {
     id: row.id,
     name: row.name,
-    email: row.email,
+    email: publicEmail(row.email),
+    username: row.username ?? null,
     role: row.role,
     createdAt: row.createdAt.toISOString().slice(0, 10),
   };
@@ -404,9 +410,28 @@ export async function handleAppAction(request: Request): Promise<Response> {
       case "users/create": {
         requireAdmin(currentUser);
         const input = await parseBody(request, createUserSchema);
+        const email =
+          input.email ?? (input.username ? placeholderEmail(input.username) : null);
+        if (!email) {
+          throw new HttpError(400, "Vui lòng nhập email hoặc tên đăng nhập.");
+        }
         const authContext = await auth.$context;
-        if (await authContext.internalAdapter.findUserByEmail(input.email)) {
-          throw new HttpError(400, "Email này đã được sử dụng.");
+        if (await authContext.internalAdapter.findUserByEmail(email)) {
+          throw new HttpError(
+            400,
+            input.email
+              ? "Email này đã được sử dụng."
+              : "Tên đăng nhập này đã được sử dụng.",
+          );
+        }
+        if (input.username) {
+          const [existingUsername] = await db
+            .select({ id: user.id })
+            .from(user)
+            .where(eq(user.username, input.username));
+          if (existingUsername) {
+            throw new HttpError(400, "Tên đăng nhập này đã được sử dụng.");
+          }
         }
         const passwordHash = await authContext.password.hash(input.password);
         let created: { id: string };
@@ -414,18 +439,19 @@ export async function handleAppAction(request: Request): Promise<Response> {
           created = await authContext.internalAdapter.createUser(
             {
               name: input.name,
-              email: input.email,
+              email,
               emailVerified: false,
               role: input.role,
+              ...(input.username ? { username: input.username } : {}),
             },
             { method: "admin" },
           );
         } catch (error) {
           if (
             error instanceof Error &&
-            /UNIQUE constraint failed.*user\.email/i.test(error.message)
+            /UNIQUE constraint failed.*user\.(email|username)/i.test(error.message)
           ) {
-            throw new HttpError(400, "Email này đã được sử dụng.");
+            throw new HttpError(400, "Email hoặc tên đăng nhập này đã được sử dụng.");
           }
           throw error;
         }
@@ -460,10 +486,28 @@ export async function handleAppAction(request: Request): Promise<Response> {
           .where(eq(user.id, input.userId));
         if (!target) throw new HttpError(404, "Không tìm thấy người dùng.");
         const authContext = await auth.$context;
-        if (input.email !== target.email) {
-          const existing = await authContext.internalAdapter.findUserByEmail(input.email);
+        const username = input.username ?? null;
+        const email =
+          input.email ?? (username ? placeholderEmail(username) : null);
+        if (!email) {
+          throw new HttpError(400, "Vui lòng nhập email hoặc tên đăng nhập.");
+        }
+        if (input.username) {
+          const existingUsername = await db
+            .select({ id: user.id })
+            .from(user)
+            .where(eq(user.username, input.username));
+          if (existingUsername.some((row) => row.id !== input.userId)) {
+            throw new HttpError(400, "Tên đăng nhập này đã được sử dụng.");
+          }
+        }
+        if (email !== target.email) {
+          const existing = await authContext.internalAdapter.findUserByEmail(email);
           if (existing && existing.user.id !== input.userId) {
-            throw new HttpError(400, "Email này đã được sử dụng.");
+            throw new HttpError(
+              400,
+              input.email ? "Email này đã được sử dụng." : "Tên đăng nhập này đã được sử dụng.",
+            );
           }
         }
         try {
@@ -471,7 +515,8 @@ export async function handleAppAction(request: Request): Promise<Response> {
             .update(user)
             .set({
               name: input.name,
-              email: input.email,
+              email,
+              username,
               role: input.role,
               updatedAt: now,
             })
@@ -479,9 +524,9 @@ export async function handleAppAction(request: Request): Promise<Response> {
         } catch (error) {
           if (
             error instanceof Error &&
-            /UNIQUE constraint failed.*user\.email/i.test(error.message)
+            /UNIQUE constraint failed.*user\.(email|username)/i.test(error.message)
           ) {
-            throw new HttpError(400, "Email này đã được sử dụng.");
+            throw new HttpError(400, "Email hoặc tên đăng nhập này đã được sử dụng.");
           }
           throw error;
         }

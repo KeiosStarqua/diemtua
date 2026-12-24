@@ -13,6 +13,7 @@ import {
   setVerificationSchema,
   updateUserSchema,
 } from "./validation";
+import { placeholderEmail, publicEmail } from "../lib/username";
 
 describe("database input validation", () => {
   it("accepts a valid review and rejects out-of-range scores", () => {
@@ -93,6 +94,49 @@ describe("database input validation", () => {
     expect(createUserSchema.safeParse({ ...validCreate, password: "ngan" }).success).toBe(false);
     expect(createUserSchema.safeParse({ ...validCreate, email: "khong-phai-email" }).success).toBe(false);
     expect(createUserSchema.safeParse({ ...validCreate, role: "owner" }).success).toBe(false);
+
+    const usernameOnly = createUserSchema.safeParse({
+      ...validCreate,
+      email: "",
+      username: "  Parent_01 ",
+    });
+    expect(usernameOnly.success).toBe(true);
+    expect(usernameOnly.success && usernameOnly.data.username).toBe("parent_01");
+    expect(usernameOnly.success && usernameOnly.data.email).toBeUndefined();
+    expect(
+      createUserSchema.safeParse({ ...validCreate, email: "", username: "" }).success,
+    ).toBe(false);
+    expect(
+      createUserSchema.safeParse({ ...validCreate, email: "", username: "ab" }).success,
+    ).toBe(false);
+    expect(
+      createUserSchema.safeParse({ ...validCreate, email: "", username: "tên có dấu" })
+        .success,
+    ).toBe(false);
+
+    expect(placeholderEmail("Parent_01")).toBe("parent_01@users.diemtua.invalid");
+    expect(publicEmail("parent_01@users.diemtua.invalid")).toBe("");
+    expect(publicEmail("parent@example.com")).toBe("parent@example.com");
+
+    expect(
+      updateUserSchema.safeParse({
+        userId: "user-1",
+        name: "Tên Mới",
+        username: "parent_01",
+        email: "",
+        role: "admin",
+        password: "",
+      }).success,
+    ).toBe(true);
+    expect(
+      updateUserSchema.safeParse({
+        userId: "user-1",
+        name: "Tên Mới",
+        username: "",
+        email: "",
+        role: "admin",
+      }).success,
+    ).toBe(false);
 
     expect(
       updateUserSchema.safeParse({

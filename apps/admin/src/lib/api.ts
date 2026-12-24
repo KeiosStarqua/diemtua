@@ -43,6 +43,7 @@ export async function setVerification(
 export type UserInput = {
   name: string;
   email: string;
+  username: string;
   role: UserRole;
 };
 

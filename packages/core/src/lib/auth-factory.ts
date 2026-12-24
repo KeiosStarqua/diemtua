@@ -1,6 +1,7 @@
 import type { BetterAuthOptions } from "better-auth";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { username } from "better-auth/plugins";
 
 import * as schema from "../db/schema";
 
@@ -38,6 +39,6 @@ export function createAuth(options: CreateAuthOptions) {
         ipAddressHeaders: ["cf-connecting-ip"],
       },
     },
-    plugins: options.plugins,
+    plugins: [username({ displayUsername: false }), ...(options.plugins ?? [])],
   });
 }

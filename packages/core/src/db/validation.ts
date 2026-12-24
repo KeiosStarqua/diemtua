@@ -1,6 +1,11 @@
 import { z } from "zod";
 
 import { ARTICLE_KIND_IDS, KNOWLEDGE_CATEGORIES } from "../lib/knowledge";
+import {
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  USERNAME_PATTERN,
+} from "../lib/username";
 
 const locationId = z.string().trim().min(1, "Thiếu mã địa điểm.").max(100);
 const categories = z
@@ -28,21 +33,44 @@ const userName = z
   .trim()
   .min(1, "Vui lòng nhập họ tên.")
   .max(200, "Họ tên quá dài.");
+const username = z
+  .string()
+  .trim()
+  .min(USERNAME_MIN_LENGTH, `Tên đăng nhập cần ít nhất ${USERNAME_MIN_LENGTH} ký tự.`)
+  .max(USERNAME_MAX_LENGTH, `Tên đăng nhập tối đa ${USERNAME_MAX_LENGTH} ký tự.`)
+  .regex(USERNAME_PATTERN, "Tên đăng nhập chỉ gồm chữ, số, dấu chấm hoặc gạch dưới.")
+  .toLowerCase();
+const emptyToUndefined = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
+const optionalEmail = z.preprocess(emptyToUndefined, userEmail.optional());
+const optionalUsername = z.preprocess(emptyToUndefined, username.optional());
 
-export const createUserSchema = z.object({
-  name: userName,
-  email: userEmail,
-  password: userPassword,
-  role: userRoleSchema,
-});
+export const createUserSchema = z
+  .object({
+    name: userName,
+    username: optionalUsername,
+    email: optionalEmail,
+    password: userPassword,
+    role: userRoleSchema,
+  })
+  .refine((value) => Boolean(value.email || value.username), {
+    message: "Vui lòng nhập email hoặc tên đăng nhập.",
+    path: ["email"],
+  });
 
-export const updateUserSchema = z.object({
-  userId: z.string().trim().min(1, "Thiếu mã người dùng."),
-  name: userName,
-  email: userEmail,
-  role: userRoleSchema,
-  password: z.union([userPassword, z.literal("")]).optional(),
-});
+export const updateUserSchema = z
+  .object({
+    userId: z.string().trim().min(1, "Thiếu mã người dùng."),
+    name: userName,
+    username: optionalUsername,
+    email: optionalEmail,
+    role: userRoleSchema,
+    password: z.union([userPassword, z.literal("")]).optional(),
+  })
+  .refine((value) => Boolean(value.email || value.username), {
+    message: "Vui lòng nhập email hoặc tên đăng nhập.",
+    path: ["email"],
+  });
 
 export const deleteUserSchema = z.object({
   userId: z.string().trim().min(1, "Thiếu mã người dùng."),

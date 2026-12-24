@@ -36,6 +36,13 @@
       "when": 1798114629932,
       "tag": "0004_seed_locations",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798118092784,
+      "tag": "0005_rare_hiroim",
+      "breakpoints": true
     }
   ]
 }

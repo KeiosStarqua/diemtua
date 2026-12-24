@@ -9,6 +9,7 @@ export type AppUser = {
   id: string;
   name: string;
   email: string;
+  username: string | null;
   role: UserRole;
 };
 
@@ -16,6 +17,7 @@ export type ManagedUser = {
   id: string;
   name: string;
   email: string;
+  username: string | null;
   role: UserRole;
   createdAt: string;
 };

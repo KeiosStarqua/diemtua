@@ -16,6 +16,7 @@
     "./lib/categories": "./src/lib/categories.ts",
     "./lib/geo": "./src/lib/geo.ts",
     "./lib/knowledge": "./src/lib/knowledge.ts",
+    "./lib/username": "./src/lib/username.ts",
     "./server/app": "./src/server/app.ts",
     "./package.json": "./package.json"
   },

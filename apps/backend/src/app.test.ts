@@ -212,4 +212,40 @@ describe("Diem Tua API", () => {
     const meBody = (await me.json()) as { data: { role: string } };
     expect(meBody.data.role).toBe("admin");
   });
+
+  it("signs in with either username or email", async () => {
+    const signUp = await app.request(`${origin}/api/auth/sign-up/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({
+        name: "Phụ Huynh Tên",
+        email: "username-parent@example.com",
+        username: "parent_user",
+        password: "password123",
+      }),
+    });
+    expect(signUp.status).toBe(200);
+
+    const byUsername = await app.request(`${origin}/api/auth/sign-in/username`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({ username: "parent_user", password: "password123" }),
+    });
+    expect(byUsername.status).toBe(200);
+    const usernameBody = (await byUsername.json()) as {
+      user: { username: string; email: string };
+    };
+    expect(usernameBody.user.username).toBe("parent_user");
+    expect(usernameBody.user.email).toBe("username-parent@example.com");
+
+    const byEmail = await app.request(`${origin}/api/auth/sign-in/email`, {
+      method: "POST",
+      headers: { "content-type": "application/json", origin },
+      body: JSON.stringify({
+        email: "username-parent@example.com",
+        password: "password123",
+      }),
+    });
+    expect(byEmail.status).toBe(200);
+  });
 });

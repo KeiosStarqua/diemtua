@@ -13,7 +13,7 @@ import {
   UsersThree,
   WarningCircle,
 } from "@phosphor-icons/react";
-import { authClient } from "@diemtua/core/auth-client";
+import { authClient, signInWithIdentifier } from "@diemtua/core/auth-client";
 import type { AppState } from "@diemtua/core/lib/app-types";
 import { AdminContext, type Feedback } from "../lib/admin-context";
 import { fetchState } from "../lib/api";
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/_admin")({
 const NAV_LINK = `${SECONDARY_BTN} no-underline hover:no-underline data-[status=active]:border-primary data-[status=active]:bg-primary-soft`;
 
 function LoginForm({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
-  const [email, setEmail] = useState("");
+  const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -40,17 +40,14 @@ function LoginForm({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return;
-    if (!email.trim() || !password) {
-      setError("Vui lòng nhập email và mật khẩu.");
+    if (!identifier.trim() || !password) {
+      setError("Vui lòng nhập email hoặc tên đăng nhập và mật khẩu.");
       return;
     }
     setSubmitting(true);
     setError("");
     try {
-      const result = await authClient.signIn.email({
-        email: email.trim(),
-        password,
-      });
+      const result = await signInWithIdentifier(identifier, password);
       if (result.error) {
         setError(result.error.message ?? "Không thể đăng nhập.");
         return;
@@ -94,16 +91,16 @@ function LoginForm({ onSignedIn }: { onSignedIn: () => Promise<void> }) {
               htmlFor="admin-email"
               className="mb-1.5 block text-sm font-medium text-ink"
             >
-              Email
+              Email hoặc tên đăng nhập
             </label>
             <input
               id="admin-email"
-              type="email"
+              type="text"
               required
-              autoComplete="email"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              placeholder="quantri@vidu.com"
+              autoComplete="username"
+              value={identifier}
+              onChange={(event) => setIdentifier(event.target.value)}
+              placeholder="quantri@vidu.com hoặc tên đăng nhập"
               disabled={submitting}
               className={INPUT_CLS}
             />
@@ -265,7 +262,7 @@ function AdminLayout() {
           </h1>
           <p className="m-0 mb-6 text-sm text-ink-soft">
             Ứng dụng quản trị chỉ dành cho tài khoản quản trị viên. Bạn đang đăng nhập
-            bằng {state.user.email}. Vui lòng đăng xuất và dùng tài khoản quản trị viên.
+            bằng {state.user.email || `@${state.user.username ?? ""}`}. Vui lòng đăng xuất và dùng tài khoản quản trị viên.
           </p>
           <button
             type="button"
@@ -321,7 +318,7 @@ function AdminLayout() {
               </div>
               <div className="flex flex-wrap items-center gap-3">
                 <p className="m-0 text-sm break-words text-ink-soft">
-                  {user.name} · {user.email}
+                  {user.name} · {user.email || (user.username ? `@${user.username}` : "")}
                 </p>
                 <button
                   type="button"

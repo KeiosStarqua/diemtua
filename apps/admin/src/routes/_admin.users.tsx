@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import {
   CircleNotch,
   FloppyDisk,
+  LockKey,
   PencilSimple,
   ShieldCheck,
   Trash,
@@ -32,12 +33,41 @@ export const Route = createFileRoute("/_admin/users")({
 
 type UserFormValues = {
   name: string;
+  username: string;
   email: string;
   password: string;
+  passwordGenerated: boolean;
   role: UserRole;
 };
 
 type FormMode = { kind: "create" } | { kind: "edit"; user: ManagedUser };
+
+const USERNAME_PATTERN = /^[A-Za-z0-9_.]{3,30}$/;
+
+function generatePassword(length = 14) {
+  const groups = [
+    "ABCDEFGHJKLMNPQRSTUVWXYZ",
+    "abcdefghijkmnopqrstuvwxyz",
+    "23456789",
+    "!@#$%&*",
+  ];
+  const all = groups.join("");
+  const randomIndex = (size: number) =>
+    crypto.getRandomValues(new Uint32Array(1))[0] % size;
+  const chars = groups.map((group) => group[randomIndex(group.length)]);
+  while (chars.length < length) {
+    chars.push(all[randomIndex(all.length)]);
+  }
+  for (let index = chars.length - 1; index > 0; index -= 1) {
+    const swapIndex = randomIndex(index + 1);
+    [chars[index], chars[swapIndex]] = [chars[swapIndex], chars[index]];
+  }
+  return chars.join("");
+}
+
+function userLabel(account: Pick<ManagedUser, "email" | "username">) {
+  return account.email || (account.username ? `@${account.username}` : "người dùng");
+}
 
 function UserForm({
   mode,
@@ -54,20 +84,46 @@ function UserForm({
 }) {
   const { setFeedback } = useAdmin();
   const [name, setName] = useState(mode.kind === "edit" ? mode.user.name : "");
+  const [username, setUsername] = useState(
+    mode.kind === "edit" ? (mode.user.username ?? "") : "",
+  );
   const [email, setEmail] = useState(mode.kind === "edit" ? mode.user.email : "");
   const [password, setPassword] = useState("");
+  const [passwordGenerated, setPasswordGenerated] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [role, setRole] = useState<UserRole>(
     mode.kind === "edit" ? mode.user.role : "parent",
   );
+
+  function handleGeneratePassword() {
+    setPassword(generatePassword());
+    setPasswordGenerated(true);
+    setShowPassword(true);
+  }
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
     setFeedback(null);
-    if (!name.trim() || !email.trim()) {
+    const trimmedName = name.trim();
+    const trimmedUsername = username.trim();
+    const trimmedEmail = email.trim();
+    if (!trimmedName) {
+      setFeedback({ tone: "error", message: "Vui lòng nhập họ tên." });
+      return;
+    }
+    if (!trimmedEmail && !trimmedUsername) {
       setFeedback({
         tone: "error",
-        message: "Vui lòng nhập đầy đủ họ tên và email.",
+        message: "Vui lòng nhập email hoặc tên đăng nhập.",
+      });
+      return;
+    }
+    if (trimmedUsername && !USERNAME_PATTERN.test(trimmedUsername)) {
+      setFeedback({
+        tone: "error",
+        message:
+          "Tên đăng nhập gồm 3–30 ký tự: chữ, số, dấu chấm hoặc gạch dưới.",
       });
       return;
     }
@@ -86,9 +142,11 @@ function UserForm({
       return;
     }
     await onSubmit({
-      name: name.trim(),
-      email: email.trim(),
+      name: trimmedName,
+      username: trimmedUsername,
+      email: trimmedEmail,
       password,
+      passwordGenerated,
       role,
     });
   }
@@ -109,7 +167,7 @@ function UserForm({
         )}
         {mode.kind === "create"
           ? "Thêm người dùng"
-          : `Sửa ${mode.user.email}`}
+          : `Sửa ${userLabel(mode.user)}`}
       </h2>
       <form className="space-y-4" onSubmit={handleSubmit} aria-busy={busy}>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -134,6 +192,27 @@ function UserForm({
           </div>
           <div>
             <label
+              htmlFor="user-username"
+              className="mb-1.5 block text-sm font-medium text-ink"
+            >
+              Tên đăng nhập
+            </label>
+            <input
+              id="user-username"
+              type="text"
+              maxLength={30}
+              autoComplete="off"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              disabled={busy}
+              className={INPUT_CLS}
+            />
+            <p className="mt-1 mb-0 text-xs text-ink-muted">
+              3–30 ký tự: chữ, số, dấu chấm hoặc gạch dưới.
+            </p>
+          </div>
+          <div>
+            <label
               htmlFor="user-email"
               className="mb-1.5 block text-sm font-medium text-ink"
             >
@@ -142,7 +221,6 @@ function UserForm({
             <input
               id="user-email"
               type="email"
-              required
               maxLength={254}
               autoComplete="email"
               value={email}
@@ -150,6 +228,9 @@ function UserForm({
               disabled={busy}
               className={INPUT_CLS}
             />
+            <p className="mt-1 mb-0 text-xs text-ink-muted">
+              Có thể bỏ trống nếu nhập tên đăng nhập.
+            </p>
           </div>
           <div>
             <label
@@ -174,7 +255,7 @@ function UserForm({
               </p>
             )}
           </div>
-          <div>
+          <div className="sm:col-span-2">
             {mode.kind === "edit" && isSelf ? (
               <p className="m-0 text-sm text-ink-soft">
                 Đổi mật khẩu của bạn tại{" "}
@@ -191,22 +272,38 @@ function UserForm({
                 >
                   {mode.kind === "create" ? "Mật khẩu" : "Mật khẩu mới (tùy chọn)"}
                 </label>
-                <input
-                  id="user-password"
-                  type="password"
-                  required={mode.kind === "create"}
-                  minLength={8}
-                  maxLength={128}
-                  autoComplete="new-password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  disabled={busy}
-                  className={INPUT_CLS}
-                />
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    id="user-password"
+                    type={showPassword ? "text" : "password"}
+                    required={mode.kind === "create"}
+                    minLength={8}
+                    maxLength={128}
+                    autoComplete="new-password"
+                    value={password}
+                    onChange={(event) => {
+                      setPassword(event.target.value);
+                      setPasswordGenerated(false);
+                    }}
+                    disabled={busy}
+                    className={`${INPUT_CLS} min-w-0 flex-1`}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleGeneratePassword}
+                    disabled={busy}
+                    className={SECONDARY_BTN}
+                  >
+                    <LockKey size={16} aria-hidden />
+                    Tạo mật khẩu
+                  </button>
+                </div>
                 <p className="mt-1 mb-0 text-xs text-ink-muted">
-                  {mode.kind === "create"
-                    ? "Tối thiểu 8 ký tự."
-                    : "Để trống nếu không đổi. Đổi mật khẩu sẽ đăng xuất các phiên của người dùng này."}
+                  {passwordGenerated
+                    ? "Đã tạo mật khẩu — sao chép lại trước khi lưu."
+                    : mode.kind === "create"
+                      ? "Tối thiểu 8 ký tự. Nhấn “Tạo mật khẩu” để sinh mật khẩu ngẫu nhiên."
+                      : "Để trống nếu không đổi. Đổi mật khẩu sẽ đăng xuất các phiên của người dùng này."}
                 </p>
               </>
             )}
@@ -254,6 +351,7 @@ function UsersPage() {
 
   async function handleUserRole(target: ManagedUser, role: UserRole) {
     if (userBusy) return;
+    const label = userLabel(target);
     setUserBusy(target.id);
     setFeedback(null);
     try {
@@ -263,15 +361,15 @@ function UsersPage() {
         tone: "success",
         message:
           role === "admin"
-            ? `Đã cấp quyền quản trị cho ${target.email}.`
-            : `Đã hạ ${target.email} xuống tài khoản phụ huynh.`,
+            ? `Đã cấp quyền quản trị cho ${label}.`
+            : `Đã hạ ${label} xuống tài khoản phụ huynh.`,
       });
     } catch (error) {
       setFeedback({
         tone: "error",
         message: errorMessage(
           error,
-          `Không cập nhật được vai trò của ${target.email}. Vui lòng thử lại.`,
+          `Không cập nhật được vai trò của ${label}. Vui lòng thử lại.`,
         ),
       });
     } finally {
@@ -281,6 +379,8 @@ function UsersPage() {
 
   async function handleSaveUser(values: UserFormValues) {
     if (!formMode || formBusy) return;
+    const label =
+      values.email || (values.username ? `@${values.username}` : "người dùng");
     setFormBusy(true);
     setFeedback(null);
     try {
@@ -288,23 +388,27 @@ function UsersPage() {
         await updateUser(formMode.user.id, {
           name: values.name,
           email: values.email,
+          username: values.username,
           role: values.role,
           password: values.password || undefined,
         });
         setFeedback({
           tone: "success",
-          message: `Đã cập nhật tài khoản ${values.email}.`,
+          message: `Đã cập nhật tài khoản ${label}.`,
         });
       } else {
         await createUser({
           name: values.name,
           email: values.email,
+          username: values.username,
           password: values.password,
           role: values.role,
         });
         setFeedback({
           tone: "success",
-          message: `Đã tạo tài khoản ${values.email}.`,
+          message: `Đã tạo tài khoản ${label}.${
+            values.passwordGenerated ? ` Mật khẩu: ${values.password}` : ""
+          }`,
         });
       }
       await refresh();
@@ -326,6 +430,7 @@ function UsersPage() {
 
   async function handleDeleteUser(target: ManagedUser) {
     if (userBusy) return;
+    const label = userLabel(target);
     setUserBusy(target.id);
     setFeedback(null);
     try {
@@ -337,14 +442,14 @@ function UsersPage() {
       }
       setFeedback({
         tone: "success",
-        message: `Đã xóa tài khoản ${target.email}.`,
+        message: `Đã xóa tài khoản ${label}.`,
       });
     } catch (error) {
       setFeedback({
         tone: "error",
         message: errorMessage(
           error,
-          `Không xóa được tài khoản ${target.email}. Vui lòng thử lại.`,
+          `Không xóa được tài khoản ${label}. Vui lòng thử lại.`,
         ),
       });
     } finally {
@@ -419,13 +524,21 @@ function UsersPage() {
                 const isSelf = account.id === currentUser.id;
                 const busy = userBusy === account.id;
                 const confirmingDelete = deleteConfirmId === account.id;
+                const label = userLabel(account);
                 return (
                   <tr key={account.id} className="align-top">
                     <td className="px-4 py-3">
                       <p className="m-0 font-medium break-words text-ink">
                         {account.name}
                       </p>
-                      <p className="m-0 text-ink-soft break-words">{account.email}</p>
+                      {account.username && (
+                        <p className="m-0 text-ink-soft break-words">
+                          @{account.username}
+                        </p>
+                      )}
+                      {account.email && (
+                        <p className="m-0 text-ink-soft break-words">{account.email}</p>
+                      )}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-ink">
                       {account.role === "admin" ? "Quản trị viên" : "Phụ huynh"}
@@ -449,7 +562,7 @@ function UsersPage() {
                               onClick={() => void handleDeleteUser(account)}
                               disabled={userBusy !== null}
                               className={DANGER_BTN}
-                              aria-label={`Xác nhận xóa ${account.email}`}
+                              aria-label={`Xác nhận xóa ${label}`}
                             >
                               {busy ? (
                                 <CircleNotch
@@ -484,7 +597,7 @@ function UsersPage() {
                               onClick={() => void handleUserRole(account, "parent")}
                               disabled={userBusy !== null || formBusy}
                               className={DANGER_BTN}
-                              aria-label={`Hạ quyền quản trị của ${account.email}`}
+                              aria-label={`Hạ quyền quản trị của ${label}`}
                             >
                               {busy ? (
                                 <CircleNotch
@@ -503,7 +616,7 @@ function UsersPage() {
                               onClick={() => void handleUserRole(account, "admin")}
                               disabled={userBusy !== null || formBusy}
                               className={PRIMARY_BTN}
-                              aria-label={`Cấp quyền quản trị cho ${account.email}`}
+                              aria-label={`Cấp quyền quản trị cho ${label}`}
                             >
                               {busy ? (
                                 <CircleNotch
@@ -525,7 +638,7 @@ function UsersPage() {
                             }}
                             disabled={userBusy !== null || formBusy}
                             className={SECONDARY_BTN}
-                            aria-label={`Sửa ${account.email}`}
+                            aria-label={`Sửa ${label}`}
                           >
                             <PencilSimple size={16} aria-hidden />
                             Sửa
@@ -539,7 +652,7 @@ function UsersPage() {
                               }}
                               disabled={userBusy !== null || formBusy}
                               className={DANGER_BTN}
-                              aria-label={`Xóa ${account.email}`}
+                              aria-label={`Xóa ${label}`}
                             >
                               <Trash size={16} aria-hidden />
                               Xóa

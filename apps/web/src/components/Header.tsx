@@ -200,7 +200,10 @@ export default function Header() {
             </Button>
             {user ? (
               <UserMenu
-                user={{ name: user.name, email: user.email }}
+                user={{
+                  name: user.name,
+                  email: user.email || (user.username ? `@${user.username}` : ''),
+                }}
                 showTheme={false}
                 showName={false}
                 align="end"
