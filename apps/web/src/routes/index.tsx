@@ -554,7 +554,7 @@ function Home() {
             <span className="inline-flex items-baseline [&_span]:!font-sans [&_span]:!text-base [&_span]:!font-medium [&_span]:!leading-snug [&_span]:!tracking-normal [&_span]:!text-ink">
               <AnimatedCounter
                 value={filtered.length}
-                suffix=" cơ sở phù hợp"
+                suffix={'\u00A0cơ sở phù hợp'}
                 locale="vi-VN"
               />
             </span>

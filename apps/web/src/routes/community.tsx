@@ -656,39 +656,41 @@ export default function Community() {
             </p>
           </Card>
 
-          <Card role="region" aria-labelledby="recent-heading" className="p-5">
-            <h2
-              id="recent-heading"
-              className="mt-0 mb-3 flex items-start gap-2 text-xl leading-snug font-semibold text-ink"
-            >
-              <MapPinned size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
-              Đánh giá gần đây
-            </h2>
-            <ul className="m-0 list-none space-y-4 p-0">
-              {recentReviews.map((review) => {
-                const location = locations.find((loc) => loc.id === review.locationId)
-                return (
-                  <li key={review.id} className="border-b border-line pb-4 last:border-0 last:pb-0">
-                    <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-ink-soft">
-                      <span>{review.author}</span>
-                      <span>{formatDate(review.date)}</span>
-                    </div>
-                    <Stars value={review.overall} />
-                    <p className="mt-1 mb-1 text-sm break-words text-ink">{review.text}</p>
-                    {location && (
-                      <Link
-                        to="/locations/$locationId"
-                        params={{ locationId: location.id }}
-                        className="text-xs font-medium"
-                      >
-                        {location.name}
-                      </Link>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          </Card>
+          {recentReviews.length > 0 && (
+            <Card role="region" aria-labelledby="recent-heading" className="p-5">
+              <h2
+                id="recent-heading"
+                className="mt-0 mb-3 flex items-start gap-2 text-xl leading-snug font-semibold text-ink"
+              >
+                <MapPinned size={20} aria-hidden className="mt-0.5 shrink-0 text-primary" />
+                Đánh giá gần đây
+              </h2>
+              <ul className="m-0 list-none space-y-4 p-0">
+                {recentReviews.map((review) => {
+                  const location = locations.find((loc) => loc.id === review.locationId)
+                  return (
+                    <li key={review.id} className="border-b border-line pb-4 last:border-0 last:pb-0">
+                      <div className="mb-1 flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 text-xs text-ink-soft">
+                        <span>{review.author}</span>
+                        <span>{formatDate(review.date)}</span>
+                      </div>
+                      <Stars value={review.overall} />
+                      <p className="mt-1 mb-1 text-sm break-words text-ink">{review.text}</p>
+                      {location && (
+                        <Link
+                          to="/locations/$locationId"
+                          params={{ locationId: location.id }}
+                          className="text-xs font-medium"
+                        >
+                          {location.name}
+                        </Link>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </Card>
+          )}
         </aside>
       </div>
     </main>
